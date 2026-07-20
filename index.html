@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VittApp | Gestión Inteligente y Premium de Condominios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.2;
+        }
+        .btn-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            border-top: 2.5px solid #ffffff;
+            border-radius: 50%;
+            animation: spin-anim 0.8s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        @keyframes spin-anim {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="selection:bg-sky-500/30">
+
+    <!-- Background Decoration -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="blob w-[600px] h-[600px] bg-sky-500 top-[-200px] left-[-200px]"></div>
+        <div class="blob w-[500px] h-[500px] bg-indigo-500 bottom-[-100px] right-[-100px]"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
+        <div class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-4 group cursor-pointer">
+                <div class="relative flex items-center justify-center h-16">
+                    <!-- Glow effect -->
+                    <div class="absolute inset-0 bg-white/5 blur-2xl rounded-full group-hover:bg-white/10 transition-all"></div>
+                    <img src="assets/logo.png" alt="VittApp Official Logo" 
+                         class="relative h-16 w-auto object-contain image-render-auto"
+                         onerror="this.src='../vittapp-ui/public/app-assets/images/logo/logo.png'; this.onerror=null;">
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="text-3xl font-bold tracking-tighter text-white group-hover:text-sky-400 transition-colors">
+                        vitt<span class="text-sky-400">APP</span>
+                    </span>
+                    <span class="text-[10px] uppercase tracking-[0.3em] text-slate-500 font-bold mt-1" data-i18n="nav.badge_sub">Gestión Inteligente</span>
+                </div>
+            </div>
+            <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#soluciones" data-i18n="nav.soluciones" class="hover:text-sky-400 transition-colors">Soluciones</a>
+                <a href="#segmentos" data-i18n="nav.segmentos" class="hover:text-sky-400 transition-colors">Sectores</a>
+                <a href="#modulos" data-i18n="nav.modulos" class="hover:text-sky-400 transition-colors">Módulos</a>
+                <a href="#contabilidad-sat" data-i18n="fin.title" class="hover:text-sky-400 transition-colors">Base Contable</a>
+                <a href="#precios" data-i18n="nav.precios" class="hover:text-sky-400 transition-colors">Precios</a>
+                <a href="#beneficios" data-i18n="nav.beneficios" class="hover:text-sky-400 transition-colors">Beneficios</a>
+                <a href="#" onclick="handleLogin(); return false;" data-i18n="nav.login" class="text-white/80 hover:text-white">Login</a>
+                
+                <!-- Language Toggle -->
+                <button onclick="toggleLang()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white transition-all">
+                    <span id="langLabel" class="text-xs font-black">ES</span>
+                </button>
+
+                <a href="#register" data-i18n="nav.free_trial" class="px-6 py-2.5 rounded-full bg-gradient text-white font-semibold shadow-lg shadow-sky-500/20 hover:scale-105 active:scale-95 transition-all">
+                    Pruébalo Gratis
+                </a>
+            </div>
+
+            <!-- Hamburger Button -->
+            <button id="mobileMenuBtn" class="flex lg:hidden text-slate-300 hover:text-white focus:outline-none transition-colors p-2" aria-label="Toggle Menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path id="hamburgerIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-b border-white/10 px-6 py-6 space-y-4 absolute top-full left-0 w-full shadow-2xl rounded-b-3xl" style="background-color: rgba(15, 23, 42, 0.8) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;">
+            <a href="#soluciones" data-i18n="nav.soluciones" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Soluciones</a>
+            <a href="#segmentos" data-i18n="nav.segmentos" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Sectores</a>
+            <a href="#modulos" data-i18n="nav.modulos" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Módulos</a>
+            <a href="#contabilidad-sat" data-i18n="fin.title" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Base Contable</a>
+            <a href="#precios" data-i18n="nav.precios" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Precios</a>
+            <a href="#beneficios" data-i18n="nav.beneficios" class="block text-slate-300 hover:text-sky-400 font-semibold transition-colors py-2 text-lg border-b border-white/5">Beneficios</a>
+            <a href="#" onclick="handleLogin(); return false;" data-i18n="nav.login" class="block text-white/90 hover:text-sky-400 font-bold transition-colors py-3 text-lg border-b border-white/5">Login</a>
+            
+            <button onclick="toggleLang()" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 text-white transition-all text-lg font-semibold border-b border-white/5">
+                <span data-i18n="landing.switch_lang">Idioma / Language</span>
+                <span id="langLabelMobile" class="text-sky-400 font-black">ES</span>
+            </button>
+            
+            <div class="pt-4">
+                <a href="#register" data-i18n="nav.free_trial" class="block text-center px-6 py-4 rounded-2xl bg-gradient text-white font-bold text-lg shadow-lg shadow-sky-500/20 hover:scale-105 active:scale-95 transition-all">
+                    Pruébalo Gratis
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="pt-32 pb-16 relative overflow-hidden">
+        <div class="container mx-auto px-4 sm:px-6">
+            <!-- Product Showcase: High-Fidelity UI Mockup in pure HTML/CSS -->
+            <div class="relative max-w-6xl mx-auto">
+                <div class="absolute inset-0 bg-sky-500/10 blur-[150px] rounded-full -z-10"></div>
+                <div class="glass p-3 rounded-[2rem] border border-white/10 shadow-2xl overflow-hidden text-left">
+                    <!-- Browser Header -->
+                    <div class="flex items-center justify-between px-6 py-4 bg-slate-950/40 border-b border-white/5 rounded-t-[1.5rem]">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-red-500/60 block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-yellow-500/60 block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-green-500/60 block"></span>
+                        </div>
+                        <div class="w-1/2 sm:w-1/3 bg-slate-900/60 border border-white/5 py-1.5 px-4 rounded-xl text-center text-xs text-slate-500 font-mono tracking-wide truncate">
+                            app.vittapp.com/dashboard
+                        </div>
+                        <div class="w-10"></div>
+                    </div>
+                    
+                    <!-- App Interface -->
+                    <div class="grid grid-cols-12 min-h-[500px] bg-slate-950/70 rounded-b-[1.5rem] overflow-hidden">
+                        <!-- App Sidebar -->
+                        <div class="col-span-3 border-r border-white/5 p-6 hidden md:flex flex-col justify-between bg-slate-950/30">
+                            <div class="space-y-8">
+                                <div class="flex items-center gap-2">
+                                    <img src="assets/logo.png" alt="Logo" class="h-8 w-auto" onerror="this.src='../vittapp-ui/public/app-assets/images/logo/logo.png'; this.onerror=null;">
+                                    <span class="font-bold text-sm tracking-tight text-white">vitt<span class="text-sky-400">APP</span></span>
+                                </div>
+                                <ul class="space-y-2">
+                                    <li><a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/5 text-sky-400 text-xs font-semibold"><i class="material-icons text-sm">dashboard</i> <span data-i18n="mock.db">Dashboard</span></a></li>
+                                    <li><a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-semibold transition-colors"><i class="material-icons text-sm">corporate_fare</i> <span data-i18n="mock.units">Unidades</span></a></li>
+                                    <li><a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-semibold transition-colors"><i class="material-icons text-sm">account_balance_wallet</i> <span data-i18n="mock.finance">Finanzas</span></a></li>
+                                    <li><a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-semibold transition-colors"><i class="material-icons text-sm">psychology</i> VittAI™ <span class="bg-purple-500/20 text-purple-300 text-[8px] font-bold px-1.5 py-0.5 rounded-full ml-auto">PRO</span></a></li>
+                                    <li><a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-semibold transition-colors"><i class="material-icons text-sm">shield</i> <span data-i18n="mock.security">Seguridad</span></a></li>
+                                </ul>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 bg-white/5 rounded-xl">
+                                <div class="w-8 h-8 rounded-full bg-gradient flex items-center justify-center font-bold text-xs text-white">A</div>
+                                <div class="truncate">
+                                    <p class="text-[10px] font-bold text-white leading-none">Admin Los Olivos</p>
+                                    <p class="text-[8px] text-slate-500 mt-1 truncate">admin@condominio.com</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- App Main Area -->
+                        <div class="col-span-12 md:col-span-9 p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+                            <!-- Header Info -->
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div>
+                                    <h4 class="text-xs uppercase tracking-widest text-slate-500 font-bold">Residencial Los Olivos</h4>
+                                    <h3 class="text-xl font-bold text-white mt-1" data-i18n="mock.op_summary">Resumen Operativo</h3>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> <span data-i18n="mock.conciled">Conciliación al 100%</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Dashboard Cards Grid -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="bg-white/5 border border-white/5 p-5 rounded-2xl">
+                                    <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500" data-i18n="mock.balance">Balance Contable</p>
+                                    <p class="text-lg font-black text-white mt-1">$489,200.00 <span class="text-xs text-slate-400 font-normal">MXN</span></p>
+                                    <span class="text-[9px] text-emerald-400 font-bold flex items-center gap-1 mt-2">↑ <span data-i18n="mock.vs_month">+12.3% vs mes anterior</span></span>
+                                </div>
+                                <div class="bg-white/5 border border-white/5 p-5 rounded-2xl">
+                                    <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500" data-i18n="mock.morosity">Morosidad Histórica</p>
+                                    <p class="text-lg font-black text-white mt-1">2.4% <span class="text-xs text-slate-400 font-normal" data-i18n="mock.total">Total</span></p>
+                                    <div class="w-full bg-white/10 h-1 rounded-full mt-3 overflow-hidden">
+                                        <div class="bg-sky-400 h-full w-[24%] rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div class="bg-white/5 border border-white/5 p-5 rounded-2xl">
+                                    <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500" data-i18n="mock.ai_resp">Respuestas VittAI</p>
+                                    <p class="text-lg font-black text-white mt-1">98% <span class="text-xs text-slate-400 font-normal" data-i18n="mock.automated">Automatizado</span></p>
+                                    <span class="text-[9px] text-purple-400 font-bold flex items-center gap-1 mt-2">✨ <span data-i18n="mock.ai_active">VittAI Copilot Activo</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Interactive VittAI chat box & recent deposits -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <!-- AI Assistant Box -->
+                                <div class="bg-purple-950/20 border border-purple-500/20 rounded-2xl p-5 space-y-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400"><i class="material-icons text-xs">psychology</i></div>
+                                        <span class="text-[10px] font-bold tracking-widest text-purple-400 uppercase">VittAI™ Copilot</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 leading-relaxed" data-i18n="mock.ai_text">
+                                        "He detectado un incremento del 14% en los gastos de mantenimiento este mes. ¿Deseas que genere el reporte automático para el Consejo?"
+                                    </p>
+                                    <div class="flex gap-2">
+                                        <button class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold transition-all shadow-lg shadow-purple-500/20" data-i18n="mock.btn_write">Sí, redactar</button>
+                                        <button class="px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 text-[10px] font-bold transition-all" data-i18n="mock.btn_discard">Descartar</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Recent Payments -->
+                                <div class="bg-white/5 border border-white/5 rounded-2xl p-5 space-y-3">
+                                    <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase" data-i18n="mock.deposits">Últimos Depósitos</span>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
+                                            <span class="text-slate-300" data-i18n="mock.unit_b">Torre B - Depto 302</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[9px] font-bold">Póliza OK</span>
+                                            <span class="font-bold text-white">$4,500.00</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs">
+                                            <span class="text-slate-300" data-i18n="mock.unit_a">Torre A - Depto 105</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[9px] font-bold">Póliza OK</span>
+                                            <span class="font-bold text-white">$3,200.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Soluciones Section -->
+    <section id="soluciones" class="py-32 bg-slate-900/20 relative">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-24">
+                <h2 class="text-4xl md:text-6xl font-bold mb-6 text-white" data-i18n="sol.title">Dile adiós al caos administrativo</h2>
+                <p class="text-slate-400 text-lg" data-i18n="sol.subtitle">VittApp resuelve los problemas más comunes de la vida en comunidad mediante tecnología de vanguardia e Inteligencia Artificial (IA).</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Solución 1 -->
+                <div class="glass p-10 rounded-[2rem] border border-white/5 card-hover transition-all">
+                    <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/20 rounded-xl flex items-center justify-center text-sky-400 mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-white" data-i18n="sol.card1.title">Cero Morosidad</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="sol.card1.desc">Automatiza recordatorios de pago inteligentes y genera cargos automáticos por mora sin intervención manual.</p>
+                </div>
+
+                <!-- Solución 2 -->
+                <div class="glass p-10 rounded-[2rem] border border-white/5 card-hover transition-all">
+                    <div class="w-12 h-12 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-center justify-center text-purple-400 mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-white" data-i18n="sol.card2.title">Seguridad por IA</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="sol.card2.desc">Control de acceso digital con códigos QR dinámicos y predicciones de seguridad impulsadas por Inteligencia Artificial.</p>
+                </div>
+
+                <!-- Solución 3 -->
+                <div class="glass p-10 rounded-[2rem] border border-white/5 card-hover transition-all">
+                    <div class="w-12 h-12 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-400 mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-white" data-i18n="sol.card3.title">Transparencia Total</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="sol.card3.desc">Estados de cuenta reales, reportes financieros descargables y muro de anuncios digital sin papeles.</p>
+                </div>
+
+                <!-- Solución 4 -->
+                <div class="glass p-10 rounded-[2rem] border border-white/5 card-hover transition-all">
+                    <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-white" data-i18n="sol.card4.title">Reservas Dinámicas</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="sol.card4.desc">Reserva de áreas comunes vinculada al libro mayor maestro contable. Cobros automáticos inmediatos.</p>
+                </div>
+            </div>    
+        </div>
+    </section>
+
+    <!-- Segmentos Section (SaaS Premium UI/UX) -->
+    <section id="segmentos" class="py-32 bg-slate-950/40 relative overflow-hidden border-t border-white/5">
+        <!-- Decorative blobs -->
+        <div class="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full mix-blend-screen filter blur-3xl opacity-30"></div>
+        <div class="absolute bottom-10 right-1/4 w-[500px] h-[500px] bg-sky-500/10 rounded-full mix-blend-screen filter blur-3xl opacity-30"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-4xl mx-auto text-center mb-24">
+                <span class="px-4 py-2 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 text-xs font-bold uppercase tracking-widest" data-i18n="seg.badge">Sectores Especializados</span>
+                <h2 class="text-4xl md:text-6xl font-bold mt-6 mb-6 text-white" data-i18n="seg.title">Un VittApp para cada desarrollo</h2>
+                <p class="text-slate-400 text-lg" data-i18n="seg.subtitle">Soluciones financieras y operativas adaptadas a las reglas de negocio de tu sector.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Segment 1: Condominios -->
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 card-hover transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex items-center justify-center text-indigo-400 mb-8">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white" data-i18n="seg.condos.title">Condominios Residenciales</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6" data-i18n="seg.condos.desc">Orquesta la salud financiera de tu torre o condominio horizontal. Control de mantenimiento, cuotas extraordinarias, reserva de amenidades en línea y seguridad en caseta automatizada.</p>
+                    </div>
+                    <div class="border-t border-white/5 pt-6 flex gap-4 text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Cuotas Automatizadas</span>
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Amenidades</span>
+                    </div>
+                </div>
+
+                <!-- Segment 2: Plazas Comerciales -->
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 card-hover transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 bg-sky-500/10 border border-sky-500/20 rounded-2xl flex items-center justify-center text-sky-400 mb-8">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white" data-i18n="seg.plazas.title">Plazas Comerciales</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6" data-i18n="seg.plazas.desc">Administración especializada en arrendamiento comercial. Gestión de contratos de renta, cálculo de cuotas CAM (Common Area Maintenance) y timbrado CFDI inmediato de rentas variables.</p>
+                    </div>
+                    <div class="border-t border-white/5 pt-6 flex gap-4 text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Contratos CAM</span>
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Facturación SAT</span>
+                    </div>
+                </div>
+
+                <!-- Segment 3: Fraccionamientos y Cotos -->
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 card-hover transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400 mb-8">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white" data-i18n="seg.cotos.title">Fraccionamientos & Cotos</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6" data-i18n="seg.cotos.desc">Diseñado para complejos residenciales de gran escala divididos en múltiples clusters con seguridad compartida. Gestión de asambleas, votaciones digitales y control perimetral.</p>
+                    </div>
+                    <div class="border-t border-white/5 pt-6 flex gap-4 text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Multi-Cluster</span>
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Asambleas</span>
+                    </div>
+                </div>
+
+                <!-- Segment 4: Lotes y Terrenos -->
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 card-hover transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 mb-8">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white" data-i18n="seg.lotes.title">Desarrollos de Lotes</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6" data-i18n="seg.lotes.desc">La solución definitiva para desarrolladores de terrenos campestres, residenciales o industriales. Controla la cartera vencida de créditos propios e intereses moratorios.</p>
+                    </div>
+                    <div class="border-t border-white/5 pt-6 flex gap-4 text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Cartera de Créditos</span>
+                        <span class="flex items-center gap-1.5"><i class="material-icons text-sky-400 text-sm" style="font-size:14px;">check_circle</i> Moratorios</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modulos Section -->
+    <section id="modulos" class="py-32 px-6">
+        <div class="container mx-auto">
+            <div class="flex flex-col lg:flex-row gap-20 items-center">
+                <div class="lg:w-1/2">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-8 leading-tight text-white" data-i18n="mod.title">Módulos diseñados para la eficiencia máxima.</h2>
+                    <p class="text-slate-400 mb-8" data-i18n="mod.desc">Nuestra plataforma web y app móvil orquestan toda la salud financiera y operativa de tu comunidad.</p>
+                    
+                    <div class="space-y-8">
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 font-bold group-hover:bg-sky-500 group-hover:text-white transition-all" data-i18n="mod.f.num">01</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-2" data-i18n="mod.f.title">Gestión Financiera</h4>
+                                <p class="text-slate-400" data-i18n="mod.f.desc">Generación de cuotas, conciliación bancaria y estados de cuenta automáticos descargables por cada residente.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold group-hover:bg-indigo-500 group-hover:text-white transition-all" data-i18n="mod.s.num">02</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-2" data-i18n="mod.s.title">Bitácora de Seguridad</h4>
+                                <p class="text-slate-400" data-i18n="mod.s.desc">Registro fotográfico de visitas, gestión de paquetería y reportes de incidencias directos desde caseta.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold group-hover:bg-emerald-500 group-hover:text-white transition-all" data-i18n="mod.r.num">03</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-2" data-i18n="mod.r.title">App para Residentes</h4>
+                                <p class="text-slate-400" data-i18n="mod.r.desc">Disponible en iOS y Android. Pagos, reservas y comunicación en la palma de su mano.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 font-bold group-hover:bg-purple-500 group-hover:text-white transition-all" data-i18n="mod.ai.num">04</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-2" data-i18n="mod.ai.title">VittAI™ - Copilot & Insights</h4>
+                                <p class="text-slate-400" data-i18n="mod.ai.desc">Ecosistema inteligente de IA que automatiza comunicados, responde dudas operativas y notifica la logística de guardias en caseta en tiempo real.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 font-bold group-hover:bg-sky-500 group-hover:text-white transition-all" data-i18n="mod.prev.num">05</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-2" data-i18n="mod.prev.title">Preventa Digital</h4>
+                                <p class="text-slate-400" data-i18n="mod.prev.desc">Controla enganches, mensualidades a plazos fijados e inventario de unidades y terrenos desde la etapa cero del desarrollo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 relative">
+                    <div class="absolute -inset-10 bg-gradient blur-[80px] opacity-10 rounded-full"></div>
+                    <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=2400" 
+                         alt="Mobile App View" 
+                         class="relative rounded-[3rem] border border-white/10 shadow-3xl">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contabilidad, Fiscal & IA Section -->
+    <section id="contabilidad-sat" class="py-32 bg-slate-900/40 border-t border-b border-white/5 relative">
+        <div class="absolute inset-0 bg-indigo-500/5 blur-[120px] rounded-full -z-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-24">
+                <div class="inline-block px-4 py-1.5 mb-6 rounded-full glass border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-widest" data-i18n="vittai.badge">
+                    IMPULSADO POR IA
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold mb-6 text-white" data-i18n="fin.title">
+                    Base Contable Interna & SAT
+                </h2>
+                <p class="text-slate-400 text-lg" data-i18n="fin.subtitle">
+                    El primer Sistema Operativo Financiero diseñado para administradores, contadores y consejos.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Card 1: Contabilidad -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-sky-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/20 rounded-xl flex items-center justify-center text-sky-400 mb-6">
+                        <i class="material-icons">folder_special</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item1.title">Contabilidad Interna Real</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item1.desc">
+                        Catálogo de cuentas flexible y centros de costo configurables por condominio, torre, área, unidad o proyecto.
+                    </p>
+                </div>
+
+                <!-- Card 2: Pólizas Automáticas -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-indigo-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-400 mb-6">
+                        <i class="material-icons">receipt_long</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item2.title">Automatización Total</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item2.desc">
+                        Pólizas automáticas instantáneas derivadas de cargos, pagos, egresos, recargos y notas de crédito contables.
+                    </p>
+                </div>
+
+                <!-- Card 3: Conciliación Bancaria -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-emerald-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 mb-6">
+                        <i class="material-icons">account_balance_wallet</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item3.title">Conciliación Bancaria</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item3.desc">
+                        Cuentas por cobrar y cuentas por pagar reales emparejadas con tus estados de cuenta bancarios en segundos.
+                    </p>
+                </div>
+
+                <!-- Card 4: Facturación CFDI -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-sky-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/20 rounded-xl flex items-center justify-center text-sky-400 mb-6">
+                        <i class="material-icons">description</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item4.title">Facturación Fiscal CFDI</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item4.desc">
+                        Emisión de CFDI de ingresos, complementos de pago y almacenamiento automático de datos fiscales por residente.
+                    </p>
+                </div>
+
+                <!-- Card 5: Timbrado -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-purple-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-center justify-center text-purple-400 mb-6">
+                        <i class="material-icons">verified_user</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item5.title">Timbrado con PAC</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item5.desc">
+                        Timbrado fiscal inmediato a través de proveedor externo con reportes de facturas emitidas, canceladas y pendientes.
+                    </p>
+                </div>
+
+                <!-- Card 6: Integraciones -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 hover:border-emerald-500/30 transition-all card-hover">
+                    <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 mb-6">
+                        <i class="material-icons">sync_alt</i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3" data-i18n="fin.item6.title">Integraciones Contables</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="fin.item6.desc">
+                        Exportación directa a CONTPAQi (prioridad México), layouts listos para Aspel, y arquitectura preparada para APIs de QuickBooks, Xero, Alegra, Siigo, Odoo, etc.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Value Proposition Sub-grid -->
+            <div class="mt-20 glass rounded-[3.5rem] p-10 md:p-16 border border-white/10 relative overflow-hidden">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold text-white mb-2" data-i18n="val.title">El Ecosistema Financiero de VittApp</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="val.os.desc">VittApp transforma el condominio en un sistema financiero transparente, eficiente y seguro.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+                        <span class="text-sky-400 font-bold block mb-2" data-i18n="val.admin.title">El Administrador</span>
+                        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="val.admin.desc">Opera la cobranza, incidencias y accesos de forma simple y automatizada en un solo portal.</p>
+                    </div>
+                    <div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+                        <span class="text-indigo-400 font-bold block mb-2" data-i18n="val.contador.title">El Contador</span>
+                        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="val.contador.desc">Recibe información ordenada y pólizas listas para exportar a sistemas contables externos.</p>
+                    </div>
+                    <div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+                        <span class="text-emerald-400 font-bold block mb-2" data-i18n="val.consejo.title">El Consejo / Dueño</span>
+                        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="val.consejo.desc">Visualiza reportes claros de balance, estado de resultados, flujo de efectivo y auxiliares.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="precios" class="py-32 px-6 bg-slate-900/50">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white" data-i18n="price.title">Precio por unidad, listo para crecer.</h2>
+                <p class="text-slate-400 text-lg max-w-3xl mx-auto" data-i18n="price.subtitle">VittAPP combina un plan base por unidad con modulos premium activables por condominio. Pagas por la operacion real de tu comunidad.</p>
+            </div>
+
+            <!-- Static Plan Comparison Cards -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto items-stretch">
+                <!-- Basico (Starter) -->
+                <div class="glass p-6 sm:p-8 rounded-3xl border border-white/5 flex flex-col hover:border-sky-500/20 hover:bg-white/5 transition-all duration-300 shadow-xl relative overflow-hidden">
+                    <h3 class="text-xl font-bold mb-2 text-white" data-i18n="price.starter.title">Starter</h3>
+                    <p class="text-slate-400 text-xs mb-6" data-i18n="price.starter.desc">Operacion esencial para condominios pequeños.</p>
+                    <div class="mb-8">
+                        <div class="text-2xl font-black text-white tracking-tight">$15 <span class="text-[10px] font-normal text-slate-400">MXN / unidad / mes</span></div>
+                        <div class="text-[10px] text-slate-500 mt-1.5"><span data-i18n="price.min">Mínimo mensual</span> $1,200 + IVA</div>
+                    </div>
+                    <ul class="space-y-3.5 mb-8 flex-1 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.starter.f1">Unidades, residentes y usuarios</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.starter.f2">Avisos y comunicación básica</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.starter.f3">Base contable interna (Catálogo)</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.starter.f4">Cobranza esencial y tickets</span></li>
+                    </ul>
+                    <a href="javascript:void(0)" onclick="selectPlan('starter')" data-i18n="price.btn.start" class="w-full py-3 rounded-xl border border-white/10 text-center font-bold text-xs text-white hover:bg-white/5 hover:border-white/20 transition-all">Empezar</a>
+                </div>
+
+                <!-- Estándar (Pro) -->
+                <div class="glass p-6 sm:p-8 rounded-3xl border-2 border-sky-500/30 flex flex-col relative shadow-2xl bg-slate-900/60 shadow-sky-500/5 transition-all duration-300 md:scale-[1.02]">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-sky-500 text-white text-[8px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-sky-500/20 z-10">Mas Popular</div>
+                    
+                    <h3 class="text-xl font-bold mb-2 text-white mt-1" data-i18n="price.pro.title">Pro</h3>
+                    <p class="text-slate-400 text-xs mb-6" data-i18n="price.pro.desc">Administracion completa para operar como SaaS serio.</p>
+                    <div class="mb-8">
+                        <div class="text-2xl font-black text-sky-400 tracking-tight">$22 <span class="text-[10px] font-normal text-slate-400">MXN / unidad / mes</span></div>
+                        <div class="text-[10px] text-slate-500 mt-1.5"><span data-i18n="price.min">Mínimo mensual</span> $1,900 + IVA</div>
+                    </div>
+                    <ul class="space-y-3.5 mb-8 flex-1 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.pro.f1">Todo lo de Starter</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.pro.f2">Visitas, QR y bitacoras</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.pro.f3">Amenidades e inventario</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-sky-400 font-bold">✓</span> <span data-i18n="price.pro.f4">Finanzas, cuotas y reportes clave</span></li>
+                    </ul>
+                    <a href="javascript:void(0)" onclick="selectPlan('pro')" data-i18n="price.btn.select" class="w-full py-3 rounded-xl bg-sky-500 text-white text-center font-bold text-xs hover:bg-sky-400 hover:shadow-lg hover:shadow-sky-500/25 transition-all">Seleccionar</a>
+                </div>
+
+                <!-- Premium (Elite) -->
+                <div class="glass p-6 sm:p-8 rounded-3xl border border-white/5 flex flex-col hover:border-indigo-500/20 hover:bg-white/5 transition-all duration-300 shadow-xl relative overflow-hidden">
+                    <h3 class="text-xl font-bold mb-2 text-white" data-i18n="price.elite.title">Elite</h3>
+                    <p class="text-slate-400 text-xs mb-6" data-i18n="price.elite.desc">Para desarrollos con integraciones y soporte prioritario.</p>
+                    <div class="mb-8">
+                        <div class="text-2xl font-black text-white tracking-tight">$30 <span class="text-[10px] font-normal text-slate-400">MXN / unidad / mes</span></div>
+                        <div class="text-[10px] text-slate-500 mt-1.5"><span data-i18n="price.min">Mínimo mensual</span> $2,900 + IVA</div>
+                    </div>
+                    <ul class="space-y-3.5 mb-8 flex-1 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-indigo-400 font-bold">✓</span> <span data-i18n="price.elite.f1">Todo lo de Pro</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-indigo-400 font-bold">✓</span> <span data-i18n="price.elite.f2">Integraciones y flujos a la medida</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-indigo-400 font-bold">✓</span> <span data-i18n="price.elite.f3">Reportes financieros oficiales</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-indigo-400 font-bold">✓</span> <span data-i18n="price.elite.f4">Soporte Prioritario</span></li>
+                    </ul>
+                    <a href="javascript:void(0)" onclick="selectPlan('elite')" data-i18n="price.btn.contact" class="w-full py-3 rounded-xl border border-white/10 text-center font-bold text-xs text-white hover:bg-white/5 hover:border-white/20 transition-all">Contactar</a>
+                </div>
+
+                <!-- B2B Developer / Preventa (NEW) -->
+                <div class="glass p-6 sm:p-8 rounded-3xl border border-purple-500/20 bg-purple-950/5 flex flex-col hover:border-purple-500/40 hover:bg-purple-950/10 transition-all duration-300 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-purple-500/20 border-l border-b border-purple-500/30 text-purple-400 text-[8px] font-black uppercase tracking-widest rounded-bl-xl">✨ B2B Developers</div>
+                    <h3 class="text-xl font-bold mb-2 text-white" data-i18n="price.dev.title">Preventa</h3>
+                    <p class="text-slate-400 text-xs mb-6" data-i18n="price.dev.desc">Control comercial y financiero desde la fase cero del desarrollo.</p>
+                    <div class="mb-8">
+                        <div class="text-2xl font-black text-purple-400 tracking-tight">$4,900 <span class="text-[10px] font-normal text-slate-400">MXN / mes</span></div>
+                        <div class="text-[10px] text-slate-500 mt-1.5"><span data-i18n="price.dev.project">Por proyecto o desarrollo</span></div>
+                    </div>
+                    <ul class="space-y-3.5 mb-8 flex-1 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-purple-400 font-bold">✓</span> <span data-i18n="price.dev.f1">Inventario interactivo 3D/Plano</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-purple-400 font-bold">✓</span> <span data-i18n="price.dev.f2">Cotizador automático de mensualidades</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-purple-400 font-bold">✓</span> <span data-i18n="price.dev.f3">Comisiones de vendedores y enganches</span></li>
+                        <li class="flex items-center gap-2.5"><span class="text-purple-400 font-bold">✓</span> <span data-i18n="price.dev.f4">Todo lo de Elite (VittAI + SAT)</span></li>
+                    </ul>
+                    <a href="javascript:void(0)" onclick="selectPlan('developer')" data-i18n="price.btn.contact" class="w-full py-3 rounded-xl border border-purple-500/20 text-center font-bold text-xs text-white bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-500/40 transition-all">Contactar</a>
+                </div>
+            </div>
+
+            <!-- Calculator Header -->
+            <div class="text-center mb-12 mt-24">
+                <h3 class="text-3xl font-bold text-white mb-2" id="labelCalcHeaderTitle">Calcula tu inversión a la medida</h3>
+                <p class="text-slate-400 text-sm" id="labelCalcHeaderSubtitle">Selecciona el plan, introduce las unidades de tu comunidad y obtén una cotización inmediata.</p>
+            </div>
+
+            <!-- Billing Toggle -->
+            <div class="flex items-center justify-center gap-4 mb-10">
+                <span class="text-sm font-semibold text-slate-300" id="labelMensual">Mensual</span>
+                <label class="relative inline-flex items-center cursor-pointer select-none">
+                    <input type="checkbox" id="calcCycleToggle" class="sr-only peer">
+                    <!-- Track -->
+                    <div class="w-16 h-9 bg-slate-950/60 border border-white/10 rounded-full transition-all duration-300 ease-in-out peer-checked:bg-sky-500/10 peer-checked:border-sky-500/30"></div>
+                    <!-- Knob -->
+                    <div class="absolute left-1 top-1 w-7 h-7 bg-slate-200 rounded-full shadow-md shadow-slate-950/50 transform transition-all duration-300 ease-in-out peer-checked:translate-x-7 peer-checked:bg-sky-400 flex items-center justify-center hover:scale-105 active:scale-95">
+                        <!-- Tactile center dot -->
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-900/15"></span>
+                    </div>
+                </label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-300" id="labelAnual">Anual</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-wider" id="badgeSave">Ahorra 2 meses</span>
+                </div>
+            </div>
+
+            <!-- Calculator Control Panel Widget -->
+            <div class="glass max-w-5xl mx-auto rounded-[2.5rem] border border-white/10 p-6 sm:p-10 mb-16 relative overflow-hidden shadow-2xl">
+                <!-- Glow Backgrounds -->
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-sky-500/10 rounded-full blur-[80px] pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-[80px] pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch relative z-10">
+                    <!-- Left Column: Controls (7 cols) -->
+                    <div class="lg:col-span-7 flex flex-col justify-between gap-8">
+                        <!-- Plan Selector Tabs -->
+                        <div class="space-y-3">
+                            <span class="text-xs uppercase font-bold tracking-widest text-slate-500" id="calcPlanLabel">Selecciona tu Plan</span>
+                            <div class="grid grid-cols-4 p-1.5 bg-slate-950/60 border border-white/5 rounded-2xl">
+                                <button type="button" onclick="selectCalcPlan('starter')" id="tabStarter" class="py-2 px-3 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer select-none text-center">Starter</button>
+                                <button type="button" onclick="selectCalcPlan('pro')" id="tabPro" class="py-2 px-3 rounded-xl text-xs font-bold transition-all text-sky-400 bg-white/5 border border-white/10 shadow-lg cursor-pointer select-none text-center">Pro</button>
+                                <button type="button" onclick="selectCalcPlan('elite')" id="tabElite" class="py-2 px-3 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer select-none text-center">Elite</button>
+                                <button type="button" onclick="selectCalcPlan('developer')" id="tabDeveloper" class="py-2 px-3 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer select-none text-center">Preventa</button>
+                            </div>
+                        </div>
+
+                        <!-- Units Slider -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span id="calcUnitsTitle" class="text-lg font-bold text-white">¿Cuántas unidades tiene tu comunidad?</span>
+                                <span id="calcSizeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 transition-all duration-300">Residencial Mediano</span>
+                            </div>
+                            <p class="text-xs text-slate-400" id="calcSubtitle">Desliza o ajusta para calcular tu tarifa personalizada.</p>
+                            
+                            <input type="range" id="calcUnitsSlider" min="1" max="1000" value="150" class="w-full accent-sky-400 bg-slate-800 h-2 rounded-lg cursor-pointer appearance-none transition-all hover:bg-slate-700">
+                            <div class="flex justify-between text-[10px] text-slate-500 font-semibold px-1">
+                                <span>1</span>
+                                <span>250</span>
+                                <span>500</span>
+                                <span>750</span>
+                                <span>1000+</span>
+                            </div>
+                        </div>
+
+                        <!-- Minus/Plus Controls -->
+                        <div class="flex items-center gap-3 font-sans">
+                            <button type="button" id="btnMinus" class="w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-white/20 active:scale-95 transition-all text-white text-xl font-black cursor-pointer select-none">−</button>
+                            <input type="number" id="calcUnitsInput" min="1" max="2000" value="150" class="w-28 h-12 bg-slate-950/40 border border-white/10 rounded-2xl text-center text-white font-extrabold text-lg focus:outline-none focus:border-sky-500/60 focus:ring-4 focus:ring-sky-500/10 transition-all">
+                            <button type="button" id="btnPlus" class="w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-white/20 active:scale-95 transition-all text-white text-xl font-black cursor-pointer select-none">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Solid Gradient Calculator Result Card (5 cols) -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 rounded-[2rem] p-8 text-white flex flex-col justify-between shadow-xl h-full border border-white/10 relative overflow-hidden min-h-[360px]">
+                            <!-- Subtle pattern background -->
+                            <div class="absolute inset-0 bg-white/5 pointer-events-none mix-blend-overlay"></div>
+                            
+                            <div class="relative z-10 space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/70 font-black" id="resultPlanName">PLAN PRO</span>
+                                        <div class="flex items-baseline mt-1.5">
+                                            <span id="resultPrice" class="text-5xl font-black tracking-tight">$3,300</span>
+                                            <span class="text-xs font-semibold ml-1.5 text-white/80" id="resultIva">+ IVA</span>
+                                        </div>
+                                        <p id="resultPeriod" class="text-xs font-medium text-white/80 mt-1">MXN / mes</p>
+                                    </div>
+                                </div>
+                                
+                                <span id="resultBilledTerm" class="text-[11px] text-white font-bold bg-white/10 px-3 py-1.5 rounded-xl inline-block border border-white/5">Facturado mensualmente</span>
+                                
+                                <div id="resultMinNote" class="text-[10px] text-white/80 italic block mt-2 font-medium">*Cuota fija para comunidades con menos de 86 unidades</div>
+                            </div>
+
+                            <div class="relative z-10 space-y-5 mt-6">
+                                <!-- Badges at bottom -->
+                                <div class="grid grid-cols-2 gap-3 font-sans">
+                                    <div class="bg-white/10 rounded-2xl p-3 border border-white/5 text-center">
+                                        <span id="resultUnitsCount" class="text-lg font-extrabold block">150</span>
+                                        <span class="text-[9px] text-white/80 font-bold uppercase tracking-wider" id="resultUnitsLabel">Unidades</span>
+                                    </div>
+                                    <div class="bg-white/10 rounded-2xl p-3 border border-white/5 text-center">
+                                        <span id="resultUnitPrice" class="text-lg font-extrabold block">$22</span>
+                                        <span class="text-[9px] text-white/80 font-bold uppercase tracking-wider" id="resultUnitLabel">MXN / Unidad</span>
+                                    </div>
+                                </div>
+
+                                <!-- Savings Badge (Flame) -->
+                                <div id="resultSavingsContainer" class="bg-amber-400 text-slate-950 font-black rounded-2xl py-2.5 px-4 text-center text-xs flex items-center justify-center gap-2 shadow-lg hidden">
+                                    <span>🔥</span>
+                                    <span id="resultSavingsText">Ahorra: $6,600 MXN al año</span>
+                                </div>
+
+                                <!-- CTA Button -->
+                                <button type="button" onclick="triggerCalculatorCTA()" class="w-full py-4 rounded-2xl bg-white text-slate-900 font-extrabold text-sm text-center shadow-lg hover:bg-slate-100 active:scale-95 transition-all cursor-pointer" id="resultCTAButton">
+                                    Seleccionar Plan Pro
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Pricing Script -->
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const unitsSlider = document.getElementById('calcUnitsSlider');
+                    const unitsInput = document.getElementById('calcUnitsInput');
+                    const btnMinus = document.getElementById('btnMinus');
+                    const btnPlus = document.getElementById('btnPlus');
+                    const cycleToggle = document.getElementById('calcCycleToggle');
+                    
+                    const labelMensual = document.getElementById('labelMensual');
+                    const labelAnual = document.getElementById('labelAnual');
+                    const badgeSave = document.getElementById('badgeSave');
+                    const calcPlanLabel = document.getElementById('calcPlanLabel');
+                    const calcUnitsTitle = document.getElementById('calcUnitsTitle');
+                    const calcSubtitle = document.getElementById('calcSubtitle');
+                    
+                    const tabStarter = document.getElementById('tabStarter');
+                    const tabPro = document.getElementById('tabPro');
+                    const tabElite = document.getElementById('tabElite');
+                    const tabDeveloper = document.getElementById('tabDeveloper');
+                    
+                    const calcSizeBadge = document.getElementById('calcSizeBadge');
+                    
+                    const resultPlanName = document.getElementById('resultPlanName');
+                    const resultPrice = document.getElementById('resultPrice');
+                    const resultPeriod = document.getElementById('resultPeriod');
+                    const resultBilledTerm = document.getElementById('resultBilledTerm');
+                    const resultMinNote = document.getElementById('resultMinNote');
+                    const resultUnitsCount = document.getElementById('resultUnitsCount');
+                    const resultUnitPrice = document.getElementById('resultUnitPrice');
+                    const resultSavingsContainer = document.getElementById('resultSavingsContainer');
+                    const resultSavingsText = document.getElementById('resultSavingsText');
+                    const resultCTAButton = document.getElementById('resultCTAButton');
+                    
+                    const labelCalcHeaderTitle = document.getElementById('labelCalcHeaderTitle');
+                    const labelCalcHeaderSubtitle = document.getElementById('labelCalcHeaderSubtitle');
+
+                    const plans = {
+                        starter: { price: 15, min: 1200, minUnits: 80, nameEs: 'PLAN STARTER', nameEn: 'STARTER PLAN' },
+                        pro: { price: 22, min: 1900, minUnits: 86, nameEs: 'PLAN PRO', nameEn: 'PRO PLAN' },
+                        elite: { price: 30, min: 2900, minUnits: 97, nameEs: 'PLAN ELITE', nameEn: 'ELITE PLAN' },
+                        developer: { price: 22, min: 4900, minUnits: 223, nameEs: 'PLAN PREVENTA', nameEn: 'PRESALE PLAN' }
+                    };
+
+                    let activePlan = 'pro'; // Default to Pro
+
+                    window.selectCalcPlan = (planId) => {
+                        activePlan = planId;
+                        
+                        // Reset tab classes
+                        [tabStarter, tabPro, tabElite, tabDeveloper].forEach(tab => {
+                            if (tab) {
+                                tab.className = "py-2 px-3 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer select-none text-center";
+                            }
+                        });
+
+                        // Set active tab classes
+                        let activeTab = document.getElementById('tab' + planId.charAt(0).toUpperCase() + planId.slice(1));
+                        if (activeTab) {
+                            activeTab.className = "py-3 px-4 rounded-xl text-sm font-bold transition-all text-sky-400 bg-white/5 border border-white/10 shadow-lg cursor-pointer select-none text-center";
+                        }
+
+                        updatePrices();
+                    };
+
+                    window.triggerCalculatorCTA = () => {
+                        document.getElementById('quotedUnitCountInput').value = unitsInput.value;
+                        document.getElementById('billingPeriodInput').value = cycleToggle.checked ? 'annual' : 'monthly';
+                        selectPlan(activePlan);
+                    };
+
+                    const updatePrices = () => {
+                        let units = parseInt(unitsInput.value) || 0;
+                        if (units < 1) units = 1;
+                        if (units > 2000) units = 2000;
+                        unitsInput.value = units;
+                        unitsSlider.value = Math.min(units, 1000);
+
+                        const isEs = (typeof currentLang !== 'undefined' ? currentLang : 'es') === 'es';
+
+                        // Translate calculator interface dynamically
+                        if (labelMensual) labelMensual.textContent = isEs ? 'Mensual' : 'Monthly';
+                        if (labelAnual) labelAnual.textContent = isEs ? 'Anual' : 'Yearly';
+                        if (badgeSave) badgeSave.textContent = isEs ? 'Ahorra 2 meses' : 'Save 2 months';
+                        if (calcPlanLabel) calcPlanLabel.textContent = isEs ? 'Selecciona tu Plan' : 'Select your Plan';
+                        if (calcUnitsTitle) calcUnitsTitle.textContent = isEs ? '¿Cuántas unidades tiene tu comunidad?' : 'How many units does your community have?';
+                        if (calcSubtitle) calcSubtitle.textContent = isEs ? 'Desliza o ajusta para calcular tu tarifa personalizada.' : 'Drag or adjust to calculate your custom plan price.';
+                        if (labelCalcHeaderTitle) labelCalcHeaderTitle.textContent = isEs ? 'Calcula tu inversión a la medida' : 'Calculate your customized investment';
+                        if (labelCalcHeaderSubtitle) labelCalcHeaderSubtitle.textContent = isEs ? 'Selecciona el plan, introduce las unidades de tu comunidad y obtén una cotización inmediata.' : 'Select the plan, enter your community\'s units, and get an instant quote.';
+
+                        // Update Size Badge
+                        if (units < 40) {
+                            calcSizeBadge.textContent = isEs ? 'Comunidad Pequeña' : 'Small Community';
+                            calcSizeBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-500/10 border border-sky-500/20 text-sky-400 transition-all duration-300';
+                        } else if (units <= 150) {
+                            calcSizeBadge.textContent = isEs ? 'Residencial Mediano' : 'Medium Gated Community';
+                            calcSizeBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 transition-all duration-300';
+                        } else if (units <= 300) {
+                            calcSizeBadge.textContent = isEs ? 'Residencial Grande' : 'Large Gated Community';
+                            calcSizeBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-purple-500/10 border border-purple-500/20 text-purple-400 transition-all duration-300';
+                        } else {
+                            calcSizeBadge.textContent = isEs ? 'Macro Desarrollo' : 'Macro Development';
+                            calcSizeBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 transition-all duration-300';
+                        }
+
+                        const isAnnual = cycleToggle.checked; // true = Annual, false = Monthly
+                        const plan = plans[activePlan];
+
+                        let baseMonthly = 0;
+                        let isMinApplied = false;
+
+                        baseMonthly = Math.max(units * plan.price, plan.min);
+                        isMinApplied = (units * plan.price) < plan.min;
+                        
+                        const totalCost = isAnnual ? baseMonthly * 10 : baseMonthly;
+                        const monthlyEq = isAnnual ? totalCost / 12 : totalCost;
+
+                        // Format numbers with commas
+                        const formattedTotal = totalCost.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                        const formattedMonthlyEq = monthlyEq.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+                        // Set Plan name
+                        resultPlanName.textContent = isEs ? plan.nameEs : plan.nameEn;
+
+                        // Set total price
+                        resultPrice.textContent = `$${formattedTotal}`;
+                        
+                        // Set period text
+                        if (isAnnual) {
+                            resultPeriod.textContent = isEs ? 'MXN / año' : 'MXN / year';
+                            resultBilledTerm.textContent = isEs ? 'Facturado anualmente' : 'Billed annually';
+                        } else {
+                            resultPeriod.textContent = isEs ? 'MXN / mes' : 'MXN / month';
+                            resultBilledTerm.textContent = isEs ? 'Facturado mensualmente' : 'Billed monthly';
+                        }
+
+                        // Minimum note
+                        if (isMinApplied) {
+                            resultMinNote.textContent = isEs 
+                                ? `*Cuota fija para comunidades con menos de ${plan.minUnits} unidades`
+                                : `*Flat fee for communities with less than ${plan.minUnits} units`;
+                            resultMinNote.classList.remove('opacity-0');
+                        } else {
+                            resultMinNote.textContent = '';
+                            resultMinNote.classList.add('opacity-0');
+                        }
+
+                        // Update bottom metrics
+                        resultUnitsCount.textContent = units;
+                        resultUnitPrice.textContent = `$${plan.price}`;
+
+                        // Update Savings Badge
+                        if (isAnnual) {
+                            const savings = baseMonthly * 2;
+                            const formattedSavings = savings.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                            resultSavingsText.textContent = isEs 
+                                ? `Ahorra: $${formattedSavings} MXN al año`
+                                : `Save: $${formattedSavings} MXN per year`;
+                            resultSavingsContainer.classList.remove('hidden');
+                        } else {
+                            resultSavingsContainer.classList.add('hidden');
+                        }
+
+                        // Update CTA Button text
+                        if (activePlan === 'starter') {
+                            resultCTAButton.textContent = isEs ? 'Empezar Plan Starter' : 'Start Starter Plan';
+                        } else if (activePlan === 'pro') {
+                            resultCTAButton.textContent = isEs ? 'Seleccionar Plan Pro' : 'Select Pro Plan';
+                        } else if (activePlan === 'elite') {
+                            resultCTAButton.textContent = isEs ? 'Contactar por Plan Elite' : 'Contact for Elite Plan';
+                        } else {
+                            resultCTAButton.textContent = isEs ? 'Contactar por Plan Preventa' : 'Contact for Presale Plan';
+                        }
+                    };
+
+                    // Event Listeners
+                    unitsSlider.addEventListener('input', (e) => {
+                        unitsInput.value = e.target.value;
+                        updatePrices();
+                    });
+
+                    unitsInput.addEventListener('change', () => {
+                        updatePrices();
+                    });
+
+                    btnMinus.addEventListener('click', () => {
+                        let val = parseInt(unitsInput.value) || 0;
+                        if (val > 1) {
+                            unitsInput.value = val - 1;
+                            updatePrices();
+                        }
+                    });
+
+                    btnPlus.addEventListener('click', () => {
+                        let val = parseInt(unitsInput.value) || 0;
+                        if (val < 2000) {
+                            unitsInput.value = val + 1;
+                            updatePrices();
+                        }
+                    });
+
+                    cycleToggle.addEventListener('change', () => {
+                        updatePrices();
+                    });
+
+                    // Initialize on load
+                    updatePrices();
+
+                    // Hook into language updates
+                    if (typeof window.updateLangUI === 'function') {
+                        const originalUpdateLangUI = window.updateLangUI;
+                        window.updateLangUI = function() {
+                            originalUpdateLangUI();
+                            updatePrices();
+                        };
+                    }
+                });
+            </script>
+
+            <div class="mt-8 max-w-6xl mx-auto rounded-[2rem] border border-white/10 bg-white/5 p-6 text-center">
+                <p class="text-sm text-slate-300" data-i18n="price.yearly">
+                    Plan anual disponible: paga 10 meses y opera 12. Los modulos premium se activan por condominio y se cobran solo cuando el cliente los contrata.
+                </p>
+            </div>
+
+            <!-- Add-ons -->
+            <div class="mt-20 max-w-6xl mx-auto grid md:grid-cols-3 gap-8">
+                <!-- Add-on 1: Seguridad en Rentas Vacacionales -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6 hover:border-sky-500/20 transition-all relative overflow-hidden">
+                    <!-- Glow tag -->
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-sky-500/20 border-l border-b border-sky-500/30 text-sky-400 text-[8px] font-black uppercase tracking-widest rounded-bl-xl" data-i18n="addon.premium">Premium</div>
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white" data-i18n="addon.airbnb.title">Seguridad en Rentas Vacacionales</h4>
+                            <p class="text-slate-400 text-xs" data-i18n="addon.airbnb.desc">Control de accesos y seguridad de huéspedes y visitantes temporales.</p>
+                        </div>
+                    </div>
+                    <div class="text-center sm:text-right shrink-0">
+                        <span class="text-xl font-bold text-sky-400">+$2</span>
+                        <span class="text-slate-500 text-xs" data-i18n="price.per_unit">/unidad/mes</span>
+                        <p class="text-[9px] uppercase tracking-widest text-slate-500 mt-1 font-bold" data-i18n="addon.optional">Opcional</p>
+                    </div>
+                </div>
+
+                <!-- Add-on 2: VittAI Copilot -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6 hover:border-purple-500/20 transition-all relative overflow-hidden">
+                    <!-- Glow tag -->
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-purple-500/20 border-l border-b border-purple-500/30 text-purple-400 text-[8px] font-black uppercase tracking-widest rounded-bl-xl" data-i18n="addon.premium">Premium</div>
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                            <svg class="w-6 h-6 animate-pulse" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white flex items-center gap-2" data-i18n="addon.ai.title">
+                                VittAI Copilot con IA
+                            </h4>
+                            <p class="text-slate-400 text-xs" data-i18n="addon.ai.desc">Asistente para redactar avisos, resumir operaciones y acelerar soporte.</p>
+                        </div>
+                    </div>
+                    <div class="text-center sm:text-right shrink-0">
+                        <span class="text-xl font-bold text-purple-400">+$2</span>
+                        <span class="text-slate-500 text-xs" data-i18n="price.per_unit">/unidad/mes</span>
+                        <p class="text-[9px] uppercase tracking-widest text-slate-500 mt-1 font-bold" data-i18n="addon.optional">Opcional</p>
+                    </div>
+                </div>
+
+                <!-- Add-on 3: Interfaz Contable Premium -->
+                <div class="glass p-8 rounded-[2.5rem] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6 hover:border-emerald-500/20 transition-all relative overflow-hidden">
+                    <!-- Glow tag -->
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-emerald-500/20 border-l border-b border-emerald-500/30 text-emerald-400 text-[8px] font-black uppercase tracking-widest rounded-bl-xl" data-i18n="addon.premium">Premium</div>
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                            <i class="material-icons">account_balance</i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white flex items-center gap-2" data-i18n="addon.accounting.title">
+                                Interfaz Contable & SAT
+                            </h4>
+                            <p class="text-slate-400 text-xs" data-i18n="addon.accounting.desc">Pólizas automáticas, conciliación ágil, emisión CFDI y timbrado integrado.</p>
+                        </div>
+                    </div>
+                    <div class="text-center sm:text-right shrink-0">
+                        <span class="text-xl font-bold text-emerald-400">+$5</span>
+                        <span class="text-slate-500 text-xs" data-i18n="price.per_unit">/unidad/mes</span>
+                        <p class="text-[9px] uppercase tracking-widest text-slate-500 mt-1 font-bold" data-i18n="addon.optional">Opcional</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficios Section -->
+    <section id="beneficios" class="py-32 bg-slate-900/30">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white" data-i18n="ben.title">Ventajas Exclusivas.</h2>
+                <p class="text-slate-400 text-lg" data-i18n="ben.subtitle">Más que un software, somos tu aliado en la gestión condominal.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 hover:border-sky-500/30 transition-all card-hover">
+                    <div class="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8">🚀</div>
+                    <h4 class="text-xl font-bold mb-4 text-white" data-i18n="ben.card1.title">SaaS de Clase Mundial</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="ben.card1.desc">Sin instalaciones pesadas. Accede desde cualquier dispositivo con internet en tiempo real y alta disponibilidad.</p>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 hover:border-indigo-500/30 transition-all card-hover">
+                    <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8">🎧</div>
+                    <h4 class="text-xl font-bold mb-4 text-white" data-i18n="ben.card2.title">Soporte Premium 24/7</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="ben.card2.desc">Acompañamiento humano para tu comité y administración. Resolvemos tus dudas en minutos, no en días.</p>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 hover:border-emerald-500/30 transition-all card-hover">
+                    <div class="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8">🔒</div>
+                    <h4 class="text-xl font-bold mb-4 text-white" data-i18n="ben.card3.title">Seguridad Grado Bancario</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="ben.card3.desc">Encriptación de datos de extremo a extremo. Tu información financiera y de residentes está protegida con los estándares más altos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Section -->
+    <section id="register" class="py-32 px-6">
+        <div class="container mx-auto">
+            <div class="glass max-w-5xl mx-auto rounded-[3.5rem] p-8 md:p-20 border border-white/10 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-sky-500/10 blur-[100px] -z-10"></div>
+                
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white" data-i18n="reg.title">Únete a la nueva era</h2>
+                    <p class="text-slate-400 text-lg max-w-xl mx-auto" data-i18n="reg.subtitle">Registra tu condominio hoy y obtén 30 días de prueba premium sin compromiso.</p>
+                </div>
+
+                <form id="registrationForm" class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.condo_name">Nombre del Condominio</label>
+                        <input type="text" name="empresa" required data-i18n-placeholder="reg.condo_placeholder" placeholder="Ej: Residencial Los Olivos" 
+                               class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition-all text-white">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.type">Tipo de Complejo</label>
+                        <select name="tipo_vivienda" class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-slate-300 bg-slate-800">
+                            <option value="condominium" data-i18n="reg.type.opt1">Condominios</option>
+                            <option value="gated_community" data-i18n="reg.type.opt2">Residenciales</option>
+                            <option value="commercial_plaza" data-i18n="reg.type.opt3">Plazas Comerciales</option>
+                        </select>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.stage">Etapa del Proyecto</label>
+                        <select name="commercial_stage" class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-slate-300 bg-slate-800">
+                            <option value="operation" data-i18n="reg.stage.operation">Operación</option>
+                            <option value="presale" data-i18n="reg.stage.presale">Preventa</option>
+                        </select>
+                        <p class="text-xs text-slate-400" data-i18n="reg.stage.help">Un Residencial en Preventa administra lotes; en Operación administra casas.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.admin_name">Nombres del Admin</label>
+                        <input type="text" name="nombre" required data-i18n-placeholder="reg.admin_placeholder" placeholder="Nombre(s)" 
+                               class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-3">
+                            <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.paternal">Apellido Pat.</label>
+                            <input type="text" name="paterno" required data-i18n-placeholder="reg.paternal_placeholder" placeholder="Paterno" 
+                                   class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.maternal">Apellido Mat.</label>
+                            <input type="text" name="materno" required data-i18n-placeholder="reg.maternal_placeholder" placeholder="Materno" 
+                                   class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.email">Correo de Empresa</label>
+                        <input type="email" name="email" id="emailInput" required placeholder="admin@condominio.com" 
+                               class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                        <p id="emailError" class="text-red-400 text-xs hidden ml-1" data-i18n="reg.email_error">Este correo ya está registrado en otra cuenta.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.phone">WhatsApp / Teléfono</label>
+                        <input type="tel" name="telefono" required placeholder="+52 ..." 
+                               class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1">Plan seleccionado</label>
+                        <select name="plan" id="planInput" class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-slate-200 bg-slate-800">
+                            <option value="starter">Starter</option>
+                            <option value="pro" selected>Pro</option>
+                            <option value="elite">Elite</option>
+                            <option value="developer">Preventa</option>
+                        </select>
+                        <p class="text-xs text-slate-400">Puedes cambiarlo antes de activar tu prueba.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-300 ml-1">Periodicidad después de la prueba</label>
+                        <select name="preferred_billing_period" id="billingPeriodInput" class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-slate-200 bg-slate-800">
+                            <option value="monthly">Mensual</option>
+                            <option value="annual">Anual · paga 10 meses y opera 12</option>
+                        </select>
+                        <p class="text-xs text-slate-400">Stripe realizará las renovaciones automáticamente.</p>
+                    </div>
+                    <div class="md:col-span-2 space-y-3">
+                        <input type="hidden" name="quoted_unit_count" id="quotedUnitCountInput" value="86">
+                        <label class="text-sm font-bold text-slate-300 ml-1" data-i18n="reg.password">Crea una Contraseña</label>
+                        <input type="password" name="password" required data-i18n-placeholder="reg.password_placeholder" placeholder="Mínimo 8 caracteres" 
+                               class="w-full px-6 py-4 rounded-2xl glass border border-white/10 focus:border-sky-500 focus:outline-none transition-all text-white">
+                    </div>
+                    
+                    <div class="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                        <label for="websiteInput">Sitio web</label>
+                        <input type="text" id="websiteInput" name="website" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="md:col-span-2 pt-8">
+                        <div class="mb-5 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-5 py-4 text-sm text-emerald-100">
+                            <strong class="block text-emerald-300">30 días gratis</strong>
+                            Al aprobar tu cuenta registrarás una tarjeta en Stripe. No se cobrará hoy; la primera renovación será 30 días después de activar la prueba y podrás cancelarla antes.
+                        </div>
+                        <div id="turnstileWidget" class="mb-4 flex min-h-[70px] justify-center"></div>
+                        <p id="turnstileError" class="mb-4 hidden text-center text-sm text-red-300" role="alert"></p>
+                        <button type="submit" id="submitBtn" disabled
+                                class="w-full py-5 rounded-2xl bg-gradient text-white font-bold text-xl shadow-2xl shadow-sky-500/25 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none transition-all flex items-center justify-center gap-4">
+                            <span data-i18n="reg.submit">Empieza gratis ahora</span>
+                            <div id="loader" class="hidden btn-spinner"></div>
+                        </button>
+                        <p class="text-center text-slate-500 text-xs mt-4" data-i18n="reg.terms">Al registrarte, aceptas nuestros Términos y Condiciones de uso.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-24 border-t border-white/5 bg-slate-900/80">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-4 mb-8 group cursor-pointer">
+                        <div class="relative flex items-center justify-center">
+                            <div class="absolute inset-0 bg-white/5 blur-2xl rounded-full"></div>
+                            <img src="assets/logo.png" alt="VittApp Official Logo" class="relative h-20 w-auto object-contain">
+                        </div>
+                        <div class="flex flex-col leading-none">
+                            <span class="text-3xl font-bold tracking-tighter text-white">vitt<span class="text-sky-400">APP</span></span>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed mb-8" data-i18n="footer.desc">
+                        La solución tecnológica integral que transforma la vida en comunidad. Segura, transparente y siempre conectada.
+                    </p>
+                    <div class="flex gap-5">
+                        <a href="#" class="w-10 h-10 rounded-lg glass flex items-center justify-center hover:bg-sky-500/20 transition-all text-white font-bold text-xs">FB</a>
+                        <a href="#" class="w-10 h-10 rounded-lg glass flex items-center justify-center hover:bg-sky-500/20 transition-all text-white font-bold text-xs">IG</a>
+                        <a href="#" class="w-10 h-10 rounded-lg glass flex items-center justify-center hover:bg-sky-500/20 transition-all text-white font-bold text-xs">TW</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-8 text-white uppercase tracking-widest text-sm" data-i18n="footer.ecosystem">Ecosistema</h4>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="#" data-i18n="footer.eco.admin" class="hover:text-sky-400 transition-colors">App Administrador</a></li>
+                        <li><a href="#" data-i18n="footer.eco.residents" class="hover:text-sky-400 transition-colors">App Residentes</a></li>
+                        <li><a href="#" data-i18n="footer.eco.security" class="hover:text-sky-400 transition-colors">Portal de Vigilancia</a></li>
+                        <li><a href="#" data-i18n="footer.eco.hardware" class="hover:text-sky-400 transition-colors">Hardware de Acceso</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-8 text-white uppercase tracking-widest text-sm" data-i18n="footer.company">Compañía</h4>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="#" data-i18n="footer.co.about" class="hover:text-sky-400 transition-colors">Sobre nosotros</a></li>
+                        <li><a href="#" data-i18n="footer.co.cases" class="hover:text-sky-400 transition-colors">Casos de Éxito</a></li>
+                        <li><a href="#" data-i18n="footer.co.blog" class="hover:text-sky-400 transition-colors">Blog de Gestión</a></li>
+                        <li><a href="#" data-i18n="footer.co.support" class="hover:text-sky-400 transition-colors">Soporte 24/7</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-8 text-white uppercase tracking-widest text-sm" data-i18n="footer.contact">Contacto</h4>
+                    <p class="text-slate-400 mb-4 text-sm">ventas@vittapp.com</p>
+                    <p class="text-slate-400 mb-8 text-sm">+52 322 3794455</p>
+                    <div class="p-4 rounded-2xl glass border border-sky-500/20">
+                        <p class="text-xs text-sky-400 font-bold mb-2" data-i18n="footer.soon">Próximamente:</p>
+                        <p class="text-sm text-slate-300" data-i18n="footer.soon_desc">Lanzamiento VittApp Pay 2.0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-sm">
+                <p data-i18n="footer.copyright">© 2026 VittApp. Hecho con ❤️ para mejores comunidades.</p>
+                <div class="flex gap-8">
+                    <a href="#" class="hover:text-white transition-colors" data-i18n="footer.privacy">Privacidad</a>
+                    <a href="#" class="hover:text-white transition-colors" data-i18n="footer.terms">Términos</a>
+                    <a href="#" class="hover:text-white transition-colors" data-i18n="footer.cookies">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const apiParam = urlParams.get('api');
+
+        const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        
+        // Environment configurations
+        let GQL_URL = 'https://api.vittapp.com/graphql';
+        let adminUrl = 'https://admin.vittapp.com/login';
+        let residentUrl = 'https://app.vittapp.com/login';
+        let redirectUrl = 'https://admin.vittapp.com/login';
+
+        if (apiParam === 'prod') {
+            GQL_URL = 'https://api.vittapp.com/graphql';
+            adminUrl = 'https://admin.vittapp.com/login';
+            residentUrl = 'https://app.vittapp.com/login';
+            redirectUrl = 'https://admin.vittapp.com/login';
+        } else if (apiParam === 'dev') {
+            GQL_URL = 'https://dev-api.vittapp.com/graphql';
+            adminUrl = 'https://dev.vittapp.com/login';
+            residentUrl = 'https://dev.app.vittapp.com/login';
+            redirectUrl = 'https://dev.vittapp.com/login';
+        } else if (apiParam === 'local') {
+            GQL_URL = 'http://localhost:5000/graphql';
+            adminUrl = 'http://localhost:3000/login';
+            residentUrl = 'http://localhost:8081/login';
+            redirectUrl = 'http://localhost:3000/login';
+        } else {
+            // Auto-detect based on location
+            if (isLocal) {
+                GQL_URL = 'http://localhost:5000/graphql';
+                adminUrl = 'http://localhost:3000/login';
+                residentUrl = 'http://localhost:8081/login';
+                redirectUrl = 'http://localhost:3000/login';
+            } else if (window.location.hostname.includes('dev') || window.location.hostname.includes('staging')) {
+                GQL_URL = 'https://dev-api.vittapp.com/graphql';
+                adminUrl = 'https://dev.vittapp.com/login';
+                residentUrl = 'https://dev.app.vittapp.com/login';
+                redirectUrl = 'https://dev.vittapp.com/login';
+            }
+        }
+
+        // Never cross environments automatically. A local failure must stay local.
+        async function fetchGraphQL(query, variables) {
+            const response = await fetch(GQL_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query, variables })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(payload.error || payload.errors?.[0]?.message || `Error HTTP ${response.status}`);
+            }
+            return payload;
+        }
+
+        // Translation Dictionary Setup
+        const translations = {
+          es: {
+            "nav.badge_sub": "Gestión Inteligente",
+            "nav.soluciones": "Soluciones",
+            "nav.segmentos": "Sectores",
+            "nav.modulos": "Módulos",
+            "nav.precios": "Precios",
+            "nav.beneficios": "Beneficios",
+            "nav.login": "Login",
+            "nav.free_trial": "Pruébalo Gratis",
+            "hero.badge": "La plataforma #1 en gestión condominal e IA",
+            "hero.title": "Administra tu condominio <br><span class='text-gradient'>con Inteligencia Artificial.</span>",
+            "hero.desc": "VittApp es el sistema operativo financiero más avanzado del mercado. Integra contabilidad real, facturación fiscal y el poder de la Inteligencia Artificial (IA) para simplificar la vida en comunidad.",
+            "hero.demo_btn": "Agendar Demo Gratuita",
+            "hero.explore_btn": "Explorar Funciones",
+            "sol.title": "Dile adiós al caos administrativo",
+            "sol.subtitle": "VittApp resuelve los problemas más comunes de la vida en comunidad mediante tecnología de vanguardia e Inteligencia Artificial (IA).",
+            "sol.card1.title": "Cero Morosidad",
+            "sol.card1.desc": "Automatiza recordatorios de pago inteligentes y genera cargos automáticos por mora sin intervención manual.",
+            "sol.card2.title": "Seguridad por IA",
+            "sol.card2.desc": "Control de acceso digital con códigos QR dinámicos y predicciones de seguridad impulsadas por Inteligencia Artificial.",
+            "sol.card3.title": "Transparencia Total",
+            "sol.card3.desc": "Estados de cuenta reales, reportes financieros descargables y muro de anuncios digital sin papeles.",
+            "sol.card4.title": "Reservas Dinámicas",
+            "sol.card4.desc": "Reserva de áreas comunes vinculada al libro mayor maestro contable. Cobros automáticos inmediatos.",
+            "seg.badge": "SECTORES ESPECIALIZADOS",
+            "seg.title": "Un VittApp para cada desarrollo",
+            "seg.subtitle": "Soluciones financieras y operativas adaptadas a las reglas de negocio de tu sector.",
+            "seg.condos.title": "Condominios Residenciales",
+            "seg.condos.desc": "Orquesta la salud financiera de tu torre o condominio horizontal. Control de mantenimiento, cuotas extraordinarias, reserva de amenidades en línea y seguridad en caseta automatizada.",
+            "seg.plazas.title": "Plazas Comerciales",
+            "seg.plazas.desc": "Administración especializada en arrendamiento comercial. Gestión de contratos de renta, cálculo de cuotas CAM (Common Area Maintenance) y timbrado CFDI inmediato de rentas variables.",
+            "seg.cotos.title": "Fraccionamientos & Cotos",
+            "seg.cotos.desc": "Diseñado para complejos residenciales de gran escala divididos en múltiples clusters con seguridad compartida. Gestión de asambleas, votaciones digitales y control perimetral.",
+            "seg.lotes.title": "Desarrollos de Lotes",
+            "seg.lotes.desc": "La plataforma definitiva para desarrolladores de terrenos campestres, residenciales o industriales. Controla la cartera vencida de créditos propios e intereses moratorios.",
+            "mod.title": "Módulos diseñados para la eficiencia máxima.",
+            "mod.desc": "Nuestra plataforma web y app móvil orquestan toda la salud financiera y operativa de tu comunidad.",
+            "mod.f.num": "01",
+            "mod.f.title": "Gestión Financiera",
+            "mod.f.desc": "Generación de cuotas, conciliación bancaria y estados de cuenta automáticos descargables por cada residente.",
+            "mod.s.num": "02",
+            "mod.s.title": "Bitácora de Seguridad",
+            "mod.s.desc": "Registro fotográfico de visitas, gestión de paquetería y reportes de incidencias directos desde caseta.",
+            "mod.r.num": "03",
+            "mod.r.title": "App para Residentes",
+            "mod.r.desc": "Disponible en iOS y Android. Pagos, reservas y comunicación en la palma de su mano.",
+            "mod.ai.num": "04",
+            "mod.ai.title": "VittAI™ - Copilot & Insights",
+            "mod.ai.desc": "Ecosistema inteligente de IA que automatiza comunicados, responde dudas operativas y notifica la logística de guardias en caseta en tiempo real.",
+            "mod.prev.num": "05",
+            "mod.prev.title": "Preventa Digital",
+            "mod.prev.desc": "Controla enganches, mensualidades a plazos fijados e inventario de unidades y terrenos desde la etapa cero del desarrollo.",
+            "vittai.badge": "IMPULSADO POR IA",
+            "fin.title": "Base Contable Interna & SAT",
+            "fin.subtitle": "El primer Sistema Operativo Financiero diseñado para administradores, contadores y consejos.",
+            "fin.item1.title": "Contabilidad Interna Real",
+            "fin.item1.desc": "Catálogo de cuentas flexible y centros de costo configurables por condominio, torre, área, unidad o proyecto.",
+            "fin.item2.title": "Automatización Total",
+            "fin.item2.desc": "Pólizas automáticas instantáneas derivadas de cargos, pagos, egresos, recargos y notas de crédito contables.",
+            "fin.item3.title": "Conciliación Bancaria",
+            "fin.item3.desc": "Cuentas por cobrar y cuentas por pagar reales emparejadas con tus estados de cuenta bancarios en segundos.",
+            "fin.item4.title": "Facturación Fiscal CFDI",
+            "fin.item4.desc": "Emisión de CFDI de ingresos, complementos de pago y almacenamiento automático de datos fiscales por residente.",
+            "fin.item5.title": "Timbrado con PAC",
+            "fin.item5.desc": "Timbrado fiscal inmediato a través de proveedor externo con reportes de facturas emitidas, canceladas y pendientes.",
+            "fin.item6.title": "Integraciones Contables",
+            "fin.item6.desc": "Exportación directa a CONTPAQi (prioridad México), layouts listos para Aspel, y arquitectura preparada para APIs de QuickBooks, Xero, Alegra, Siigo, Odoo, etc.",
+            "val.title": "El Ecosistema Financiero de VittApp",
+            "val.os.desc": "VittApp transforma el condominio en un sistema financiero transparente, eficiente y seguro.",
+            "val.admin.title": "El Administrador",
+            "val.admin.desc": "Opera la cobranza, incidencias y accesos de forma simple y automatizada en un solo portal.",
+            "val.contador.title": "El Contador",
+            "val.contador.desc": "Recibe información ordenada y pólizas listas para exportar a sistemas contables externos.",
+            "val.consejo.title": "El Consejo / Dueño",
+            "val.consejo.desc": "Visualiza reportes claros de balance, estado de resultados, flujo de efectivo y auxiliares.",
+            "price.title": "Precio por unidad, listo para crecer.",
+            "price.subtitle": "VittAPP combina un plan base por unidad con modulos premium activables por condominio. Pagas por la operacion real de tu comunidad.",
+            "price.starter.title": "Starter",
+            "price.starter.desc": "Operacion esencial para condominios pequeños.",
+            "price.per_unit": "/unidad/mes",
+            "price.min": "Mínimo mensual",
+            "price.starter.f1": "Unidades, residentes y usuarios",
+            "price.starter.f2": "Avisos y comunicación básica",
+            "price.starter.f3": "Base contable interna (Catálogo)",
+            "price.starter.f4": "Cobranza esencial y tickets",
+            "price.pro.title": "Pro",
+            "price.pro.desc": "Administracion completa para operar como SaaS serio.",
+            "price.pro.f1": "Todo lo de Starter",
+            "price.pro.f2": "Visitas, QR y bitacoras",
+            "price.pro.f3": "Amenidades e inventario",
+            "price.pro.f4": "Finanzas, cuotas y reportes clave",
+            "price.elite.title": "Elite",
+            "price.elite.desc": "Para desarrollos con integraciones, extras y soporte prioritario.",
+            "price.elite.f1": "Todo lo de Pro",
+            "price.elite.f2": "Integraciones y flujos a la medida",
+            "price.elite.f3": "Reportes financieros oficiales",
+            "price.elite.f4": "Soporte Prioritario",
+            "price.btn.start": "Empezar",
+            "price.btn.select": "Seleccionar",
+            "price.btn.contact": "Contactar",
+            "price.yearly": "Plan anual disponible: paga 10 meses y opera 12. Los modulos premium se activan por condominio y se cobran solo cuando el cliente los contrata.",
+            "price.dev.title": "Preventa",
+            "price.dev.desc": "Control comercial y financiero desde la fase cero del desarrollo.",
+            "price.dev.project": "Por proyecto o desarrollo",
+            "price.dev.f1": "Inventario interactivo 3D/Plano",
+            "price.dev.f2": "Cotizador automático de mensualidades",
+            "price.dev.f3": "Comisiones de vendedores y enganches",
+            "price.dev.f4": "Todo lo de Elite (VittAI + SAT)",
+            "addon.airbnb.title": "Seguridad en Rentas Vacacionales",
+            "addon.airbnb.desc": "Control de accesos y seguridad de huéspedes y visitantes temporales.",
+            "addon.ai.title": "VittAI Copilot con IA",
+            "addon.ai.desc": "Asistente para redactar avisos, resumir operaciones y acelerar soporte.",
+            "addon.accounting.title": "Interfaz Contable Premium",
+            "addon.accounting.desc": "Pólizas automáticas, conciliación ágil, emisión CFDI y timbrado integrado.",
+            "addon.optional": "Opcional",
+            "addon.premium": "Premium",
+            "ben.title": "Ventajas Exclusivas.",
+            "ben.subtitle": "Más que un software, somos tu aliado en la gestión condominal.",
+            "ben.card1.title": "SaaS de Clase Mundial",
+            "ben.card1.desc": "Sin instalaciones pesadas. Accede desde cualquier dispositivo con internet en tiempo real y alta disponibilidad.",
+            "ben.card2.title": "Soporte Premium 24/7",
+            "ben.card2.desc": "Acompañamiento humano para tu comité y administración. Resolvemos tus dudas en minutos, no en días.",
+            "ben.card3.title": "Seguridad Grado Bancario",
+            "ben.card3.desc": "Encriptación de datos de extremo a extremo. Tu información financiera y de residentes está protegida con los estándares más altos.",
+            "reg.title": "Únete a la nueva era",
+            "reg.subtitle": "Registra tu condominio hoy y obtén 30 días de prueba premium sin compromiso.",
+            "reg.condo_name": "Nombre del Condominio",
+            "reg.condo_placeholder": "Ej: Residencial Los Olivos",
+            "reg.type": "Tipo de Complejo",
+            "reg.type.opt1": "Condominios",
+            "reg.type.opt2": "Residenciales",
+            "reg.type.opt3": "Plazas Comerciales",
+            "reg.stage": "Etapa del Proyecto",
+            "reg.stage.operation": "Operación",
+            "reg.stage.presale": "Preventa",
+            "reg.stage.help": "Un Residencial en Preventa administra lotes; en Operación administra casas.",
+            "reg.admin_name": "Nombres del Admin",
+            "reg.admin_placeholder": "Nombre(s)",
+            "reg.paternal": "Apellido Pat.",
+            "reg.maternal": "Apellido Mat.",
+            "reg.email": "Correo de Empresa",
+            "reg.phone": "WhatsApp / Teléfono",
+            "reg.password": "Crea una Contraseña",
+            "reg.password_placeholder": "Mínimo 8 caracteres",
+            "reg.submit": "Empieza gratis ahora",
+            "reg.terms": "Al registrarte, aceptas nuestros Términos y Condiciones de uso.",
+            "reg.email_error": "Este correo ya está registrado en otra cuenta.",
+            "footer.desc": "La solución tecnológica integral que transforma la vida en comunidad. Segura, transparente y siempre conectada.",
+            "footer.ecosystem": "Ecosistema",
+            "footer.company": "Compañía",
+            "footer.contact": "Contacto",
+            "footer.soon": "Próximamente:",
+            "footer.soon_desc": "Lanzamiento VittApp Pay 2.0",
+            "footer.copyright": "© 2026 VittApp. Hecho con ❤️ para mejores comunidades.",
+            "footer.privacy": "Privacidad",
+            "footer.terms": "Términos",
+            "footer.cookies": "Cookies",
+            "footer.eco.admin": "App Administrador",
+            "footer.eco.residents": "App Residentes",
+            "footer.eco.security": "Portal de Vigilancia",
+            "footer.eco.hardware": "Hardware de Acceso",
+            "footer.co.about": "Sobre nosotros",
+            "footer.co.cases": "Casos de Éxito",
+            "footer.co.blog": "Blog de Gestión",
+            "footer.co.support": "Soporte 24/7",
+            "reg.paternal_placeholder": "Paterno",
+            "reg.maternal_placeholder": "Materno",
+            "mock.db": "Dashboard",
+            "mock.units": "Unidades",
+            "mock.finance": "Finanzas",
+            "mock.security": "Seguridad",
+            "mock.op_summary": "Resumen Operativo",
+            "mock.conciled": "Conciliación al 100%",
+            "mock.balance": "Balance Contable",
+            "mock.vs_month": "+12.3% vs mes anterior",
+            "mock.morosity": "Morosidad Histórica",
+            "mock.total": "Total",
+            "mock.ai_resp": "Respuestas VittAI",
+            "mock.automated": "Automatizado",
+            "mock.ai_active": "VittAI Copilot Activo",
+            "mock.ai_text": "\"He detectado un incremento del 14% en los gastos de mantenimiento este mes. ¿Deseas que genere el reporte automático para el Consejo?\"",
+            "mock.btn_write": "Sí, redactar",
+            "mock.btn_discard": "Descartar",
+            "mock.deposits": "Últimos Depósitos",
+            "mock.unit_b": "Torre B - Depto 302",
+            "mock.unit_a": "Torre A - Depto 105",
+            "loader.title": "Creando tu Condominio",
+            "loader.desc": "Configurando base de datos contable, módulos e Inteligencia Artificial (IA)...",
+            "loader.warning": "Por favor, no recargues la página.",
+            "landing.switch_lang": "Idioma"
+          },
+          en: {
+            "nav.badge_sub": "Smart Management",
+            "nav.soluciones": "Solutions",
+            "nav.segmentos": "Sectors",
+            "nav.modulos": "Modules",
+            "nav.precios": "Pricing",
+            "nav.beneficios": "Benefits",
+            "nav.login": "Login",
+            "nav.free_trial": "Try for Free",
+            "hero.badge": "The #1 Platform in Condo Management & AI",
+            "hero.title": "Manage your condominium <br><span class='text-gradient'>with Artificial Intelligence.</span>",
+            "hero.desc": "VittApp is the most advanced financial operating system on the market. It integrates real accounting, tax invoicing, and the power of Artificial Intelligence (AI) to simplify community life.",
+            "hero.demo_btn": "Schedule Free Demo",
+            "hero.explore_btn": "Explore Features",
+            "sol.title": "Say Goodbye to Administrative Chaos",
+            "sol.subtitle": "VittApp resolves the most common community life issues using advanced technology and Artificial Intelligence (AI).",
+            "sol.card1.title": "Zero Delinquency",
+            "sol.card1.desc": "Automate smart payment reminders and generate automatic late fees without manual intervention.",
+            "sol.card2.title": "AI Security",
+            "sol.card2.desc": "Digital access control with dynamic QR codes and security predictions driven by Artificial Intelligence.",
+            "sol.card3.title": "Absolute Transparency",
+            "sol.card3.desc": "Real ledger balances, downloadable financial statements, and a paperless digital announcement board.",
+            "sol.card4.title": "Dynamic Reservations",
+            "sol.card4.desc": "Common area booking linked to the master accounting ledger. Immediate automated charges.",
+            "seg.badge": "SPECIALIZED SECTORS",
+            "seg.title": "A VittApp for every development",
+            "seg.subtitle": "Financial and operational solutions tailored to the business rules of your sector.",
+            "seg.condos.title": "Residential Condominiums",
+            "seg.condos.desc": "Orchestrate the financial health of your tower or horizontal condominium. Maintenance fees, extraordinary assessments, online amenity booking, and automated gate security.",
+            "seg.plazas.title": "Commercial Plazas",
+            "seg.plazas.desc": "Specialized commercial lease management. Control rent contracts, Common Area Maintenance (CAM) charges, and immediate CFDI invoicing of variable rent.",
+            "seg.cotos.title": "Subdivisions & Gated Comm.",
+            "seg.cotos.desc": "Designed for large-scale residential complexes with multiple clusters and shared security. Gated assembly management, online voting, and perimeter security.",
+            "seg.lotes.title": "Land Lot Developments",
+            "seg.lotes.desc": "The ultimate solution for campestral, residential, or industrial land developers. Automate in-house credit collections and interest on arrears.",
+            "mod.title": "Modules Designed for Maximum Efficiency.",
+            "mod.desc": "Our web platform and mobile app orchestrate your community's complete financial and operational health.",
+            "mod.f.num": "01",
+            "mod.f.title": "Financial Management",
+            "mod.f.desc": "Fee generation on the master ledger, agile bank reconciliation, and automated balance sheets.",
+            "mod.s.num": "02",
+            "mod.s.title": "Security Logbook",
+            "mod.s.desc": "Visitor photo registration, package tracking, and incident logging directly from the gatehouse.",
+            "mod.r.num": "03",
+            "mod.r.title": "App for Residents",
+            "mod.r.desc": "Available on iOS and Android. Electronic payments, amenity bookings, and quick notifications.",
+            "mod.ai.num": "04",
+            "mod.ai.title": "VittAI™ - Copilot & Insights",
+            "mod.ai.desc": "Smart AI assistant that automates notices, answers operations questions, and optimizes guard shifts in real-time.",
+            "mod.prev.num": "05",
+            "mod.prev.title": "Digital Presale",
+            "mod.prev.desc": "Control down payments, installment plans, and unit/land inventories from stage zero of the development.",
+            "vittai.badge": "POWERED BY AI",
+            "fin.title": "Internal Accounting Core & Taxes",
+            "fin.subtitle": "The first Financial Operating System designed for administrators, accountants, and boards.",
+            "fin.item1.title": "Real Internal Accounting",
+            "fin.item1.desc": "Flexible chart of accounts and configurable cost centers by condominium, tower, area, unit, or project.",
+            "fin.item2.title": "Total Automation",
+            "fin.item2.desc": "Instant automatic journal entries derived from accounting charges, payments, expenses, surcharges, and credit notes.",
+            "fin.item3.title": "Bank Reconciliation",
+            "fin.item3.desc": "Real accounts receivable and accounts payable matched with your bank statements in seconds.",
+            "fin.item4.title": "CFDI Invoicing",
+            "fin.item4.desc": "Issuance of CFDI revenue invoices, payment supplements, and automatic storage of tax details per resident.",
+            "fin.item5.title": "PAC Stamping",
+            "fin.item5.desc": "Immediate tax stamping through an external provider with reports for issued, cancelled, and pending invoices.",
+            "fin.item6.title": "Accounting Integrations",
+            "fin.item6.desc": "Direct export to CONTPAQi (Mexico priority), layouts ready for Aspel, and architecture ready for QuickBooks, Xero, Alegra, Siigo, Odoo APIs, etc.",
+            "val.title": "The VittApp Financial Ecosystem",
+            "val.os.desc": "VittApp transforms your condominium into a transparent, efficient, and secure financial system.",
+            "val.admin.title": "The Administrator",
+            "val.admin.desc": "Operates collections, tickets, and access control easily and automatically in a single portal.",
+            "val.contador.title": "The Accountant",
+            "val.contador.desc": "Receives highly organized information and journal entries ready for external accounting systems.",
+            "val.consejo.title": "The Board / Owner",
+            "val.consejo.desc": "Accesses clear balance sheets, income statements, cash flow statements, and sub-ledgers.",
+            "price.title": "Pricing Per Unit, Ready to Scale.",
+            "price.subtitle": "VittAPP combines a base plan per unit with premium add-on modules. Pay for what your community actually runs.",
+            "price.starter.title": "Starter",
+            "price.starter.desc": "Essential operation for small condominiums.",
+            "price.per_unit": "/unit/month",
+            "price.min": "Monthly minimum",
+            "price.starter.f1": "Units, residents, and users",
+            "price.starter.f2": "Basic announcements and communication",
+            "price.starter.f3": "Internal accounting base (Catalog)",
+            "price.starter.f4": "Essential collections and tickets",
+            "price.pro.title": "Pro",
+            "price.pro.desc": "Complete management for communities in growth.",
+            "price.pro.f1": "Everything in Starter",
+            "price.pro.f2": "Visitors, QR codes, and logs",
+            "price.pro.f3": "Amenities and inventory",
+            "price.pro.f4": "Fees, collections, and core reports",
+            "price.elite.title": "Elite",
+            "price.elite.desc": "For developments with integrations, extras, and priority support.",
+            "price.elite.f1": "Everything in Pro",
+            "price.elite.f2": "Custom integrations and custom flows",
+            "price.elite.f3": "Official financial reports",
+            "price.elite.f4": "Priority Support",
+            "price.btn.start": "Start",
+            "price.btn.select": "Select",
+            "price.btn.contact": "Contact Us",
+            "price.yearly": "Annual plan available: pay for 10 months and get 12. Premium modules activated per condominium.",
+            "price.dev.title": "Preventa",
+            "price.dev.desc": "Commercial and financial control from the development's phase zero.",
+            "price.dev.project": "Per project or development",
+            "price.dev.f1": "Interactive 3D/Map inventory",
+            "price.dev.f2": "Automated installment calculator",
+            "price.dev.f3": "Down payments & vendor commissions",
+            "price.dev.f4": "Everything in Elite (VittAI + SAT)",
+            "addon.airbnb.title": "Vacation Rental Security (Airbnb)",
+            "addon.airbnb.desc": "Visitor access control, guest pre-registration, and safety logs.",
+            "addon.ai.title": "VittAI Copilot via AI",
+            "addon.ai.desc": "AI assistant to write notices, summarize operations, and expedite support.",
+            "addon.accounting.title": "Premium Accounting UI",
+            "addon.accounting.desc": "Automatic policies, bank reconciliation, CFDI billing and invoice stamping.",
+            "addon.optional": "Optional",
+            "addon.premium": "Premium",
+            "ben.title": "Exclusive Advantages.",
+            "ben.subtitle": "More than software, we are your ultimate partner in condominium management.",
+            "ben.card1.title": "World-Class SaaS",
+            "ben.card1.desc": "No installations required. Access from any device with internet in real-time with high availability.",
+            "ben.card2.title": "24/7 Premium Support",
+            "ben.card2.desc": "Continuous human guidance for your board, administration, and residents.",
+            "ben.card3.title": "Bank-Grade Security",
+            "ben.card3.desc": "End-to-end data encryption. Your resident details and financial data are 100% protected.",
+            "reg.title": "Join the New Era",
+            "reg.subtitle": "Register your condo today and get 30 days of premium trial with no obligation.",
+            "reg.condo_name": "Condominium Name",
+            "reg.condo_placeholder": "e.g., Los Olivos Residential",
+            "reg.type": "Complex Type",
+            "reg.type.opt1": "Condominiums",
+            "reg.type.opt2": "Residential Communities",
+            "reg.type.opt3": "Commercial Plazas",
+            "reg.stage": "Project Stage",
+            "reg.stage.operation": "Operation",
+            "reg.stage.presale": "Presale",
+            "reg.stage.help": "A residential project manages lots during Presale and houses during Operation.",
+            "reg.admin_name": "Admin Name",
+            "reg.admin_placeholder": "First Name(s)",
+            "reg.paternal": "Paternal Last Name",
+            "reg.maternal": "Maternal Last Name",
+            "reg.email": "Work Email Address",
+            "reg.phone": "WhatsApp / Phone",
+            "reg.password": "Create a Password",
+            "reg.password_placeholder": "Minimum 8 characters",
+            "reg.submit": "Start Free Trial Now",
+            "reg.terms": "By registering, you accept our Terms and Conditions of use.",
+            "reg.email_error": "This email is already registered in another account.",
+            "footer.desc": "The comprehensive technology solution that transforms community life. Secure, transparent, and always connected.",
+            "footer.ecosystem": "Ecosystem",
+            "footer.company": "Company",
+            "footer.contact": "Contact",
+            "footer.soon": "Coming Soon:",
+            "footer.soon_desc": "Launch of VittApp Pay 2.0",
+            "footer.copyright": "© 2026 VittApp. Made with ❤️ for better communities.",
+            "footer.privacy": "Privacy",
+            "footer.terms": "Terms",
+            "footer.cookies": "Cookies",
+            "footer.eco.admin": "Admin App",
+            "footer.eco.residents": "Resident App",
+            "footer.eco.security": "Security Portal",
+            "footer.eco.hardware": "Access Control Hardware",
+            "footer.co.about": "About Us",
+            "footer.co.cases": "Success Stories",
+            "footer.co.blog": "Management Blog",
+            "footer.co.support": "24/7 Support",
+            "reg.paternal_placeholder": "Last Name",
+            "reg.maternal_placeholder": "Second Last Name",
+            "mock.db": "Dashboard",
+            "mock.units": "Units",
+            "mock.finance": "Finance",
+            "mock.security": "Security Log",
+            "mock.op_summary": "Operations Summary",
+            "mock.conciled": "100% Reconciled",
+            "mock.balance": "Accounting Balance",
+            "mock.vs_month": "+12.3% vs last month",
+            "mock.morosity": "Historical Delinquency",
+            "mock.total": "Total",
+            "mock.ai_resp": "VittAI Responses",
+            "mock.automated": "Automated",
+            "mock.ai_active": "VittAI Copilot Active",
+            "mock.ai_text": "\"I have detected a 14% increase in maintenance expenses this month. Do you want me to generate the automated report for the Board?\"",
+            "mock.btn_write": "Yes, generate",
+            "mock.btn_discard": "Discard",
+            "mock.deposits": "Recent Deposits",
+            "mock.unit_b": "Torre B - Unit 302",
+            "mock.unit_a": "Torre A - Unit 105",
+            "loader.title": "Creating your Condominium",
+            "loader.desc": "Setting up accounting database, modules, and Artificial Intelligence (AI)...",
+            "loader.warning": "Please do not reload the page.",
+            "landing.switch_lang": "Language"
+          }
+        };
+
+        let currentLang = localStorage.getItem('langSelect') || 'es';
+
+        function updateLangUI() {
+            // Update labels
+            const langLabel = document.getElementById('langLabel');
+            const langLabelMobile = document.getElementById('langLabelMobile');
+            if (langLabel) langLabel.textContent = currentLang.toUpperCase() === 'ES' ? 'EN' : 'ES'; // Label shows next available lang
+            if (langLabelMobile) langLabelMobile.textContent = currentLang.toUpperCase() === 'ES' ? 'ENGLISH' : 'ESPAÑOL';
+            
+            // Translate all elements with data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.innerHTML = translations[currentLang][key];
+                }
+            });
+
+            // Translate placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.placeholder = translations[currentLang][key];
+                }
+            });
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'es' ? 'en' : 'es';
+            localStorage.setItem('langSelect', currentLang);
+            updateLangUI();
+            
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: currentLang === 'es' ? 'Idioma cambiado a Español' : 'Language changed to English',
+                showConfirmButton: false,
+                timer: 1500,
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+
+        // Initialize translation on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLangUI();
+        });
+
+        // Dynamic and bulletproof login routing based on environment
+        function handleLogin() {
+            const title = currentLang === 'es' ? 'Iniciar Sesión' : 'Sign In';
+            const subtitle = currentLang === 'es' ? 'Selecciona tu tipo de cuenta para ingresar al portal correspondiente' : 'Select your account type to access the corresponding portal';
+            
+            const adminTitle = currentLang === 'es' ? 'Administración y Vigilancia' : 'Administration & Security';
+            const adminDesc = currentLang === 'es' ? 'Administradores, Comité de Vigilancia, Guardias de seguridad y Capturistas.' : 'Administrators, Board of Directors, Security Guards, and Clerks.';
+            
+            const residentTitle = currentLang === 'es' ? 'Propietarios y Residentes' : 'Owners & Residents';
+            const residentDesc = currentLang === 'es' ? 'Dueños, inquilinos y familiares. Consulta de estados de cuenta, pagos y reservas.' : 'Owners, tenants, and families. View statements, make payments, and book amenities.';
+
+            let handleEsc;
+
+            Swal.fire({
+                title: '',
+                html: `
+                    <div class="relative text-left space-y-6 pt-2 font-sans text-slate-100">
+                        <!-- Botón de Cerrar Modal -->
+                        <button id="closeModalBtn" onclick="Swal.close()" class="absolute top-0 right-0 text-slate-400 hover:text-white transition-colors cursor-pointer border-none bg-transparent outline-none flex items-center justify-center p-2 rounded-xl hover:bg-white/5 focus:ring-2 focus:ring-sky-500/30" aria-label="Cerrar">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                        <div class="text-center pb-5 border-b border-white/10">
+                            <h3 class="text-2xl font-extrabold text-white tracking-tight">${title}</h3>
+                            <p class="text-slate-400 text-xs mt-1">${subtitle}</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Opción 1: Administración -->
+                            <div onclick="window.location.href='${adminUrl}'" class="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-sky-500/40 hover:bg-white/10 transition-all duration-300 cursor-pointer group">
+                                <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0 group-hover:bg-sky-500 group-hover:text-white transition-all">
+                                    <i class="material-icons text-2xl">admin_panel_settings</i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-white leading-tight">${adminTitle}</h4>
+                                    <p class="text-[11px] text-slate-400 mt-1">${adminDesc}</p>
+                                </div>
+                                <i class="material-icons text-slate-500 group-hover:text-white transition-colors">chevron_right</i>
+                            </div>
+
+                            <!-- Opción 2: Residente -->
+                            <div onclick="window.location.href='${residentUrl}'" class="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-500/40 hover:bg-white/10 transition-all duration-300 cursor-pointer group">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0 group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                                    <i class="material-icons text-2xl">home</i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-white leading-tight">${residentTitle}</h4>
+                                    <p class="text-[11px] text-slate-400 mt-1">${residentDesc}</p>
+                                </div>
+                                <i class="material-icons text-slate-500 group-hover:text-white transition-colors">chevron_right</i>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: false,
+                allowEscapeKey: true,
+                allowOutsideClick: true,
+                background: '#0f172a',
+                customClass: {
+                    popup: 'rounded-3xl border border-white/10 shadow-2xl p-6 max-w-md w-[95%] sm:w-full font-sans'
+                },
+                didOpen: () => {
+                    // Force focus on the close button to capture keyboard events immediately
+                    const closeBtn = document.getElementById('closeModalBtn');
+                    if (closeBtn) closeBtn.focus();
+
+                    // Keydown event listener fallback for Escape key
+                    handleEsc = (e) => {
+                        if (e.key === 'Escape') {
+                            Swal.close();
+                        }
+                    };
+                    window.addEventListener('keydown', handleEsc);
+                },
+                didClose: () => {
+                    if (handleEsc) {
+                        window.removeEventListener('keydown', handleEsc);
+                    }
+                }
+            });
+        }
+
+        // Mobile Menu Toggling Script
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const hamburgerIcon = document.getElementById('hamburgerIcon');
+
+            if (mobileMenuBtn && mobileMenu && hamburgerIcon) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    const isClosed = mobileMenu.classList.toggle('hidden');
+                    if (!isClosed) {
+                        hamburgerIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+                    } else {
+                        hamburgerIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+                    }
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        hamburgerIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+                    });
+                });
+            }
+        });
+
+        function selectPlan(planId) {
+            document.getElementById('planInput').value = planId;
+            document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+            
+            const planNames = { starter: 'Starter', pro: 'Pro', elite: 'Elite', developer: 'Preventa' };
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Plan ${planNames[planId]} seleccionado`,
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+
+        const form = document.getElementById('registrationForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loader = document.getElementById('loader');
+        const emailInput = document.getElementById('emailInput');
+        const emailError = document.getElementById('emailError');
+        const turnstileError = document.getElementById('turnstileError');
+        let isEmailValid = true;
+        let turnstileWidgetId = null;
+        let turnstileToken = '';
+        let turnstileRequired = true;
+
+        function showTurnstileError(message) {
+            turnstileError.textContent = message || '';
+            turnstileError.classList.toggle('hidden', !message);
+        }
+
+        async function waitForTurnstile() {
+            const deadline = Date.now() + 10000;
+            while (!window.turnstile && Date.now() < deadline) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            if (!window.turnstile) throw new Error('No se pudo cargar la verificacion anti-bot.');
+        }
+
+        async function initializeTurnstile() {
+            try {
+                const apiBase = GQL_URL.replace(/\/graphql\/?$/, '');
+                const response = await fetch(`${apiBase}/public/security-config/`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
+                const config = await response.json();
+                const turnstileConfig = config.turnstile || {};
+                turnstileRequired = turnstileConfig.enabled !== false;
+                if (!turnstileRequired) {
+                    submitBtn.disabled = false;
+                    return;
+                }
+                if (!turnstileConfig.siteKey) throw new Error('La verificacion anti-bot no esta configurada.');
+                await waitForTurnstile();
+                turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
+                    sitekey: turnstileConfig.siteKey,
+                    action: 'register',
+                    theme: 'dark',
+                    callback: token => {
+                        turnstileToken = token;
+                        showTurnstileError('');
+                        submitBtn.disabled = false;
+                    },
+                    'expired-callback': () => {
+                        turnstileToken = '';
+                        submitBtn.disabled = true;
+                        showTurnstileError('La verificacion expiro. Completala nuevamente.');
+                    },
+                    'error-callback': () => {
+                        turnstileToken = '';
+                        submitBtn.disabled = true;
+                        showTurnstileError('No se pudo completar la verificacion anti-bot.');
+                    }
+                });
+            } catch (error) {
+                submitBtn.disabled = true;
+                showTurnstileError(error.message || 'No se pudo preparar la verificacion anti-bot.');
+                throw error;
+            }
+        }
+
+        const turnstileReady = initializeTurnstile();
+        turnstileReady.catch(() => {});
+
+        emailInput.addEventListener('input', () => {
+            emailError.classList.add('hidden');
+            emailInput.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500/20');
+            isEmailValid = true;
+        });
+
+        emailInput.addEventListener('blur', async (e) => {
+            const email = e.target.value;
+            if(!email) return;
+            
+            const verifyMutation = `
+                mutation VerifyMailExistMutation($email: String!) {
+                  verifyEmailExist(email: $email) {
+                    exist
+                  }
+                }
+            `;
+            
+            try {
+                const result = await fetchGraphQL(verifyMutation, { email: email });
+                
+                if(result.data && result.data.verifyEmailExist && result.data.verifyEmailExist.exist) {
+                    emailError.classList.remove('hidden');
+                    emailInput.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500/20');
+                    isEmailValid = false;
+                } else {
+                    emailError.classList.add('hidden');
+                    emailInput.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500/20');
+                    isEmailValid = true;
+                }
+            } catch(e) {
+                console.error("Error verifying email", e);
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            try {
+                await turnstileReady;
+            } catch (_) {
+                return;
+            }
+
+            if (turnstileRequired && !turnstileToken) {
+                showTurnstileError('Completa la verificacion anti-bot antes de continuar.');
+                return;
+            }
+            
+            if(!isEmailValid) {
+                emailInput.focus();
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            loader.classList.remove('hidden');
+            
+            const btnText = submitBtn.querySelector('span');
+            if (btnText) btnText.textContent = translations[currentLang]['reg.loading'] || 'Cargando...';
+            
+            const fullPageLoader = document.getElementById('fullPageLoader');
+            if (fullPageLoader) {
+                fullPageLoader.classList.remove('hidden');
+                fullPageLoader.classList.add('flex');
+            }
+            
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            const mutation = `
+                mutation RegisterCondominio($data: CondominiosInput!) {
+                    registerCondominio(condominioData: $data) {
+                        condominio {
+                            id
+                            empresa
+                        }
+                    }
+                }
+            `;
+
+            const variables = {
+                data: {
+                    empresa: data.empresa,
+                    tipoVivienda: data.tipo_vivienda === 'condominium' ? 'Departamento' :
+                                  data.tipo_vivienda === 'gated_community' ? 'Casa' : 'Local',
+                    vertical: data.tipo_vivienda,
+                    commercialStage: data.commercial_stage || 'operation',
+                    nombre: data.nombre,
+                    paterno: data.paterno,
+                    materno: data.materno,
+                    email: data.email,
+                    password: data.password,
+                    telefono: data.telefono,
+                    celular: data.telefono,
+                    paisId: "UGFpc1R5cGU6MTM4", 
+                    plan: data.plan
+                    ,quotedUnitCount: Math.max(1, parseInt(data.quoted_unit_count || '1', 10))
+                    ,preferredBillingPeriod: data.preferred_billing_period === 'annual' ? 'annual' : 'monthly'
+                    ,turnstileToken: turnstileToken
+                    ,website: data.website || ''
+                }
+            };
+
+            let registrationSucceeded = false;
+            try {
+                const result = await fetchGraphQL(mutation, variables);
+
+                if (result.errors) throw new Error(result.errors[0].message);
+
+                registrationSucceeded = true;
+
+                Swal.fire({
+                    icon: 'success',
+                    title: currentLang === 'es' ? '¡Bienvenido a VittApp!' : 'Welcome to VittApp!',
+                    text: currentLang === 'es' 
+                      ? 'Tu condominio ' + data.empresa + ' fue registrado. Después de aprobar tu cuenta podrás activar los 30 días gratis y registrar el método de pago en Stripe.'
+                      : 'Your community was registered. After approval, you can activate the 30-day trial and securely add a payment method in Stripe.',
+                    confirmButtonColor: '#38bdf8',
+                    background: '#1e293b',
+                    color: '#fff',
+                    timer: 3000,
+                    timerProgressBar: true,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = redirectUrl + "?registered=true&email=" + encodeURIComponent(data.email);
+                });
+
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: currentLang === 'es' ? 'Error en el proceso' : 'Error in process',
+                    text: error.message || 'Ocurrió un problema técnico. Intenta nuevamente.',
+                    confirmButtonColor: '#ef4444',
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+            } finally {
+                if (!registrationSucceeded && turnstileRequired && window.turnstile && turnstileWidgetId !== null) {
+                    window.turnstile.reset(turnstileWidgetId);
+                    turnstileToken = '';
+                }
+                submitBtn.disabled = turnstileRequired && !turnstileToken;
+                loader.classList.add('hidden');
+                
+                const btnText = submitBtn.querySelector('span');
+                if (btnText) btnText.textContent = translations[currentLang]['reg.submit'];
+                
+                const fullPageLoader = document.getElementById('fullPageLoader');
+                if (fullPageLoader) {
+                    fullPageLoader.classList.add('hidden');
+                    fullPageLoader.classList.remove('flex');
+                }
+            }
+        });
+
+
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+
+    <!-- Full-screen Premium Loading Overlay -->
+    <div id="fullPageLoader" class="fixed inset-0 z-[9999] hidden flex-col items-center justify-center bg-slate-950/80 backdrop-blur-xl transition-all duration-300">
+        <div class="relative flex flex-col items-center p-8 max-w-sm w-full mx-4 text-center">
+            <div class="absolute w-48 h-48 bg-sky-500/10 rounded-full blur-3xl animate-pulse"></div>
+            
+            <div class="relative flex items-center justify-center mb-8">
+                <div class="w-20 h-20 border-4 border-slate-800 border-t-sky-400 rounded-full animate-spin"></div>
+                <div class="absolute w-12 h-12 bg-gradient rounded-full flex items-center justify-center shadow-lg shadow-sky-500/50">
+                    <i class="material-icons text-white text-2xl animate-pulse">domain</i>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-white mb-2" data-i18n="loader.title">Creando tu Condominio</h3>
+            <p class="text-slate-400 text-sm animate-pulse" data-i18n="loader.desc">Configurando base de datos, módulos y accesos de seguridad...</p>
+            <p class="text-xs text-slate-500 mt-6 font-medium" data-i18n="loader.warning">Por favor, no recargues la página.</p>
+        </div>
+    </div>
+</body>
+</html>
