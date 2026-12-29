@@ -1600,8 +1600,9 @@
                     </div>
                     <div class="space-y-3">
                         <label class="text-sm font-bold text-slate-800 ml-1" data-i18n="reg.phone">WhatsApp / Teléfono</label>
-                        <input type="tel" name="telefono" required placeholder="+52 ..." 
+                        <input type="tel" name="telefono" id="telefonoInput" required placeholder="322 192 4866" 
                                class="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all text-slate-900 font-medium">
+                        <p class="text-xs text-slate-500 font-medium ml-1" data-i18n="reg.phone_help">Captura tus 10 dígitos de México (ej. 3221924866) y completamos el código 521 automáticamente.</p>
                     </div>
                     <div class="space-y-3">
                         <label class="text-sm font-bold text-slate-800 ml-1" data-i18n="reg.plan_label">Plan seleccionado</label>
@@ -1958,6 +1959,7 @@
             "reg.maternal": "Apellido Mat.",
             "reg.email": "Correo de Empresa",
             "reg.phone": "WhatsApp / Teléfono",
+            "reg.phone_help": "Captura tus 10 dígitos de México (ej. 3221924866) y completamos el código 521 automáticamente.",
             "reg.password": "Crea una Contraseña",
             "reg.password_placeholder": "Mínimo 8 caracteres",
             "reg.submit": "Empieza gratis ahora",
@@ -2258,6 +2260,7 @@
             "reg.maternal": "Maternal Last Name",
             "reg.email": "Work Email Address",
             "reg.phone": "WhatsApp / Phone",
+            "reg.phone_help": "Enter your 10-digit Mexico number (e.g. 3221924866) and we will auto-complete 521.",
             "reg.password": "Create a Password",
             "reg.password_placeholder": "Minimum 8 characters",
             "reg.submit": "Start Free Trial Now",
@@ -2736,6 +2739,16 @@
                 }
             `;
 
+            const normalizeLandingPhone = (rawValue) => {
+                const raw = String(rawValue || '').trim();
+                let digits = raw.replace(/\D/g, '');
+                if (digits.startsWith('00')) digits = digits.slice(2);
+                if (digits.length === 10) return `521${digits}`;
+                if (digits.length === 12 && digits.startsWith('52')) return `521${digits.slice(2)}`;
+                return digits || raw;
+            };
+            const normalizedPhone = normalizeLandingPhone(data.telefono);
+
             const variables = {
                 data: {
                     empresa: data.empresa,
@@ -2748,8 +2761,8 @@
                     materno: data.materno,
                     email: data.email,
                     password: data.password,
-                    telefono: data.telefono,
-                    celular: data.telefono,
+                    telefono: normalizedPhone,
+                    celular: normalizedPhone,
                     paisId: "UGFpc1R5cGU6MTM4", 
                     plan: data.plan
                     ,quotedUnitCount: Math.max(1, parseInt(data.quoted_unit_count || '1', 10))
